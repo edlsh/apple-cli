@@ -23,7 +23,7 @@ public struct FileManagerPagesBackend: PagesReading, PagesExporting {
 
   public func listDocuments(path: String, limit: Int) throws -> [PagesDocumentRecord] {
     let url = normalizedURL(path)
-    if isPagesDocument(url) {
+    if isPagesDocument(url), FileManager.default.fileExists(atPath: url.path) {
       return try [documentRecord(url)]
     }
 

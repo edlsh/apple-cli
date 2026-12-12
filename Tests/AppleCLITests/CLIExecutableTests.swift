@@ -104,6 +104,20 @@ struct CLIExecutableTests {
     #expect(try String(contentsOf: marker, encoding: .utf8) == "fixture")
   }
 
+  @Test(arguments: ["pages", "numbers"])
+  func listingSingleDocumentDistinguishesMissingFiles(target: String) throws {
+    let file = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString).appendingPathExtension(target)
+    let args = [target, "documents", "list", "--path", file.path, "--json"]
+    let missing = try cli(args)
+    #expect(missing.exitCode == CLIErrorCode.notFound.exitCode)
+    #expect(missing.stdout.contains(CLIErrorCode.notFound.rawValue))
+
+    try Data().write(to: file)
+    defer { try? FileManager.default.removeItem(at: file) }
+    #expect(try cli(args).exitCode == 0)
+  }
+
   @Test func parsingErrorsRemainStructured() throws {
     for arguments in [
       ["unknown-target", "--json"], ["notes", "list", "--unknown-flag", "--json", "--pretty"],

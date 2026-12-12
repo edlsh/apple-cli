@@ -414,7 +414,7 @@ public struct FileManagerNumbersBackend: NumbersReading, NumbersExporting {
 
   public func listDocuments(path: String, limit: Int) throws -> [NumbersDocumentRecord] {
     let url = normalizedURL(path)
-    if isNumbersDocument(url) {
+    if isNumbersDocument(url), FileManager.default.fileExists(atPath: url.path) {
       return try [documentRecord(url)]
     }
 
