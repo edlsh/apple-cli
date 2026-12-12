@@ -155,8 +155,8 @@ CLI options and flags use role-based names:
 - `operation` names are stable semantic action names such as
   `calendars.create` or `calendars.delete`.
 - `DryRun` payloads describe the preview. The `requirements.allowFlags` array
-  includes `--allow-write` and any additional flags reported by the target.
-  Check the command help for risk flags that the preview omits.
+  includes `--allow-write` and the additional flags required by the resolved
+  operation. Some commands validate their own flags before returning a preview.
   Execution checks each invocation independently of previous previews.
 - `OperationResult` payloads describe completed execution. They are not
   previews, plans, or authorization data.

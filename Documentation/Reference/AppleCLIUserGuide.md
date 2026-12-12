@@ -165,7 +165,8 @@ apple finder items metadata --path Package.swift --json
 
 Where supported, `--dry-run` resolves and validates the requested change
 without applying it. Check `requirements.allowFlags` in the preview and the
-command help before executing. Some previews omit target-specific risk flags.
+command help before executing. Some commands, such as Photos database
+inspection, require a specific flag even to generate the preview.
 
 ```bash
 apple reminders complete --id REMINDER_ID --dry-run --json

@@ -125,7 +125,8 @@ extension NotesCommand {
         operation: "notes.tags.rename",
         scopeDigest: tagRenameScopeDigest(draft),
         summary: tagRenameSummary(draft),
-        options: options
+        options: options,
+        allowFlags: draft.targetMatchedTagCount > 0 ? ["--allow-merge"] : []
       ) {
         let write = try tagMutator().renameTag(draft)
         let verification = try mutationVerifier().verifyTagRename(

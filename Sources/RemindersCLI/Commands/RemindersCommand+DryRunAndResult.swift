@@ -9,6 +9,7 @@ extension RemindersCommand {
     options: CLIOptions,
     commit: () throws -> Payload
   ) throws -> CLICommandResult {
+    let destructiveSelection = operation.contains("matching") || operation.contains("cleanup")
     if options.dryRun {
       try validateDryRunOptions(options)
       return try result(
@@ -16,21 +17,17 @@ extension RemindersCommand {
           target: target,
           operation: operation,
           summary: summary,
-          scope: scopeDigest
+          scope: scopeDigest,
+          category: destructiveSelection ? .destructiveSelection : .ordinaryMutation,
+          allowFlags: destructiveSelection ? ["--allow-destructive-selection"] : []
         ),
         human: "dry-run: \(operation)",
         options: options
       )
     }
 
-    if operation.contains("matching") || operation.contains("cleanup") {
-      try CLISafety.requireFlag(
-        "allow-destructive-selection",
-        in: options,
-        category: .destructiveSelection,
-        message:
-          "\(operation) mutates a dynamically selected reminder set and requires `--allow-destructive-selection`."
-      )
+    if destructiveSelection {
+      try requireDestructiveSelectionIfExecuting(options, operation: operation)
     }
 
     return try result(try commit(), human: "\(operation) executed", options: options)

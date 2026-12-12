@@ -44,7 +44,9 @@ public struct UserNotificationsBackend: NotificationDelivering {
         details: [
           "authorization_status": state.authorizationStatus,
           "bundle_identifier": state.bundleIdentifier,
-          "guidance": "Use apple notifications permissions request to ask for authorization.",
+          "guidance": state.authorizationStatus == "notDetermined"
+            ? "Run `apple notifications permissions request --allow-write --allow-persistent-action` to request authorization."
+            : "Review Apple CLI in System Settings > Notifications.",
         ])
     }
     let center = try center()

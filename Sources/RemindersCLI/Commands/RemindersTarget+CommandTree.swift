@@ -371,7 +371,7 @@ extension RemindersTarget {
     public struct Export: Leaf {
       public static let configuration = CommandConfiguration(
         commandName: "export", abstract: "Export original attachment bytes.",
-        discussion: "Choose --attachment or --all. Use --dry-run to check the export or --allow-artifact-action to write it.")
+        discussion: "Choose --attachment or --all. Preview with --dry-run. Writing requires both --allow-write and --allow-artifact-action.")
       public static let positionals = ["attachments", "export"]
       @OptionGroup public var shared: CLISharedOptions
       @Option(help: "Reminder ID.") var id: String
@@ -829,8 +829,8 @@ extension RemindersTarget {
       abstract: "Mark one reminder complete.",
       discussion: """
         Examples:
-          apple reminders complete --id REMINDER_ID --json
-          apple reminders complete --id REMINDER_ID --completed-at 2021-01-02T03:04:05Z --json
+          apple reminders complete --id REMINDER_ID --allow-write --json
+          apple reminders complete --id REMINDER_ID --completed-at 2021-01-02T03:04:05Z --allow-write --json
         """
     )
     public static let positionals = ["reminders", "complete"]

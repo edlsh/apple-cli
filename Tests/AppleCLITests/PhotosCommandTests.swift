@@ -624,7 +624,11 @@ struct PhotosCommandTests {
       "libraries", "open", "--library", "/tmp/Test.photoslibrary", "--dry-run", "--json",
     ])
 
-    _ = try #require(try command.run(options: dryRunOptions))
+    let preview = try #require(try command.run(options: dryRunOptions))
+    let plan = try photosJSONObject(preview.stdout ?? "")["data"] as? [String: Any]
+    let requirements = plan?["requirements"] as? [String: Any]
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-external-dispatch"])
+    #expect(backend.openedLibraries.isEmpty)
     let executedOptions = try CLIOptionsFixture.parse([
       "libraries", "open", "--library", "/tmp/Test.photoslibrary", "--allow-external-dispatch", "--json",
     ])
@@ -658,10 +662,14 @@ struct PhotosCommandTests {
     let backend = FakePhotosBackend()
     let command = PhotosCommand(backend: backend)
     let dryRunOptions = try CLIOptionsFixture.parse([
-      "hooks", "query", "--source", "print(\"{}\")", "--allow-eval", "--dry-run", "--json",
+      "hooks", "query", "--source", "print(\"{}\")", "--allow-eval", "--allow-raw-sql",
+      "--dry-run", "--json",
     ])
 
-    _ = try #require(try command.run(options: dryRunOptions))
+    let preview = try #require(try command.run(options: dryRunOptions))
+    let plan = try photosJSONObject(preview.stdout ?? "")["data"] as? [String: Any]
+    let requirements = plan?["requirements"] as? [String: Any]
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-eval"])
     let executedOptions = try CLIOptionsFixture.parse([
       "hooks", "query", "--source", "print(\"{}\")", "--allow-eval", "--allow-external-dispatch", "--json",
     ])

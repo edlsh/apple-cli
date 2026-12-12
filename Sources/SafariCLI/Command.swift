@@ -442,6 +442,11 @@ public struct SafariCommand: Sendable {
     try validateSafariTargetOptions(options, allowedOptions: allowedOptions)
   }
 
+  private func dryRunAllowFlags(_ options: CLIOptions) -> [String] {
+    // Each action accepts only its required target flags before reaching the preview.
+    ["--allow-external-dispatch"] + options.targetFlags.sorted().map { "--\($0)" }
+  }
+
   private func dryRunAction(
     operation: String,
     scope: String,
@@ -458,7 +463,7 @@ public struct SafariCommand: Sendable {
           summary: summary,
           scope: scope,
           category: .externalDispatch,
-          allowFlags: ["--allow-external-dispatch"]
+          allowFlags: dryRunAllowFlags(options)
         ),
         human: "dry-run: \(operation)",
         options: options
@@ -501,7 +506,7 @@ public struct SafariCommand: Sendable {
           summary: summary,
           scope: scope,
           category: .riskBoundSystemAction,
-          allowFlags: ["--allow-external-dispatch"]
+          allowFlags: dryRunAllowFlags(options)
         ),
         human: "dry-run: \(operation)",
         options: options
