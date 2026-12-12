@@ -71,7 +71,9 @@ struct NotesReadParityTests {
   }
 
   @Test func doctorDoesNotRunParityCheckWithoutOptIn() {
-    let parity = notesDoctorChecks().first { $0.name == "notes_read_parity" }
+    let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let checks = notesDoctorChecks(sqliteReader: SQLiteReader(homeDirectory: home))
+    let parity = checks.first { $0.name == "notes_read_parity" }
 
     #expect(parity == nil)
   }

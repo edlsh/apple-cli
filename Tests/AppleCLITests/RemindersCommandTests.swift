@@ -507,12 +507,13 @@ struct RemindersCommandTests {
     #expect(templateJSON?.contains("\"color\":\"#0A84FF\"") == true)
   }
 
-  @Test func remindersDoctorUsesReminderKitReadAccessByDefault() {
-    let checks = remindersDoctorChecks()
+  @Test func remindersDoctorIncludesReminderKitReadAccessCheck() {
+    let probe = CLIDoctorCheck(name: "reminderkit_read_access", status: .notChecked, message: "Fixture")
+    let checks = remindersDoctorChecks { probe }
     let names = Set(checks.map(\.name))
 
     #expect(names.contains("reminderkit_framework"))
-    #expect(names.contains("reminderkit_read_access"))
+    #expect(checks.contains(probe))
     #expect(!names.contains("reminders_store_readonly_inspector"))
   }
 

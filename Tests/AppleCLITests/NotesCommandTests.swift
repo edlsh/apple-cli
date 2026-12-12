@@ -15188,7 +15188,9 @@ struct NotesCommandTests {
   }
 
   @Test func notesDoctorIncludesRuntimeReadinessProbe() throws {
-    let checks = notesDoctorChecks()
+    let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let checks = notesDoctorChecks(sqliteReader: SQLiteReader(homeDirectory: home))
+    #expect(checks.first { $0.name == "notes_store" }?.details["store_present"] == "false")
     let implementation = try #require(checks.first { $0.name == "notes_implementation" })
     let runtimeReadiness = try #require(
       checks.first { $0.name == "notes_runtime_readiness" })
