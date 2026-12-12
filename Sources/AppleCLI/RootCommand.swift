@@ -4,13 +4,10 @@ import ClipboardCLI
 import ContactsCLI
 import Darwin
 import Foundation
-import IntelligenceCLI
 import FaceTimeCLI
 import FinderCLI
 import KeynoteCLI
-import MailCLI
 import MapsCLI
-import MessagesCLI
 import NotesCLI
 import NotificationsCLI
 import NumbersCLI
@@ -19,7 +16,6 @@ import PhotosCLI
 import PrintCLI
 import RemindersCLI
 import SafariCLI
-import TCCCLI
 import Utility
 
 struct RootCommand: ParsableCommand {
@@ -39,8 +35,6 @@ struct RootCommand: ParsableCommand {
       CalendarTarget.self,
       RemindersTarget.self,
       ContactsTarget.self,
-      MailTarget.self,
-      MessagesTarget.self,
       MapsTarget.self,
       FinderTarget.self,
       NumbersTarget.self,
@@ -52,8 +46,6 @@ struct RootCommand: ParsableCommand {
       PrintTarget.self,
       ClipboardTarget.self,
       NotificationsTarget.self,
-      IntelligenceTarget.self,
-      TCCTarget.self,
     ]
   )
 }
@@ -106,8 +98,6 @@ private enum CLIParseErrorOutput {
       "calendar",
       "reminders",
       "contacts",
-      "mail",
-      "messages",
       "maps",
       "finder",
       "numbers",
@@ -119,8 +109,6 @@ private enum CLIParseErrorOutput {
       "print",
       "clipboard",
       "notifications",
-      "intelligence",
-      "tcc",
     ])
 
     return arguments.dropFirst().first { knownTargets.contains($0) } ?? "apple"
