@@ -2885,6 +2885,8 @@ public struct NotesTargetOptions: ParsableArguments, Sendable {
   @Option public var provider: String?
   @Option public var folder: String?
   @Option public var parent: String?
+  @Option public var before: String?
+  @Option public var after: String?
   @Option public var name: String?
   @Option public var query: String?
   @Option public var id: String?
@@ -2948,8 +2950,14 @@ public struct NotesTargetOptions: ParsableArguments, Sendable {
   @Option public var shape: String?
   @Option public var signature: String?
   @Option public var ordinal: String?
+  @Option public var index: String?
+  @Option public var count: String?
   @Option public var row: String?
   @Option public var column: String?
+  @Option public var value: String?
+  @Option public var expression: String?
+  @Option public var definitionOrdinal: String?
+  @Option public var dependentOrdinal: String?
   @Option public var occurrence: String?
   @Option public var fromOrdinal: String?
   @Option public var toOrdinal: String?
@@ -2971,9 +2979,12 @@ public struct NotesTargetOptions: ParsableArguments, Sendable {
       ("provider", provider),
       ("folder", folder),
       ("parent", parent),
+      ("before", before),
+      ("after", after),
       ("name", name),
       ("query", query),
       ("id", id),
+      ("ids", ids),
       ("title", title),
       ("body", body),
       ("text", text),
@@ -3029,11 +3040,18 @@ public struct NotesTargetOptions: ParsableArguments, Sendable {
       ("new-passphrase-file", newPassphraseFile),
       ("page", page),
       ("selection", selection),
+      ("device", device),
       ("shape", shape),
       ("signature", signature),
       ("ordinal", ordinal),
+      ("index", index),
+      ("count", count),
       ("row", row),
       ("column", column),
+      ("value", value),
+      ("expression", expression),
+      ("definition-ordinal", definitionOrdinal),
+      ("dependent-ordinal", dependentOrdinal),
       ("occurrence", occurrence),
       ("from-ordinal", fromOrdinal),
       ("to-ordinal", toOrdinal),

@@ -36,6 +36,16 @@ private func testSearchablePDFData(text: String) -> Data {
 
 @Suite
 struct NotesCommandTests {
+  @Test func notesTargetOptionsPreserveSelectorsAndBodyValues() throws {
+    let values = [
+      "ids": "a,b", "device": "Tablet", "before": "A", "after": "B", "index": "2",
+      "count": "3", "value": "5", "expression": "x + 2", "definition-ordinal": "1",
+      "dependent-ordinal": "4",
+    ]
+    let options = try NotesTargetOptions.parse(values.flatMap { ["--" + $0.key, $0.value] })
+    #expect(options.cliTargetOptions == values)
+  }
+
   @Test func notesTargetArgumentParserAcceptsMarkupAnnotateDeviceOption() throws {
     let parsed = try NotesTarget.parseAsRoot([
       "attachments", "markup", "annotate",
