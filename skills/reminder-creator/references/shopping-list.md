@@ -59,7 +59,8 @@ duplicate CLI help; use `apple reminders --help` and subcommand help for command
 syntax.
 
 Read current state before writing. Preview supported mutations with `--dry-run`
-when available. Read back after writing and verify the intended shopping content
+when available. For an approved change, use `--allow-write` and any additional
+flags required for that command. Read back after writing and verify the intended shopping content
 model.
 
 Do not bypass `apple reminders`, and do not write CLI or implementation details

@@ -394,10 +394,7 @@ public struct PhotosLibrarySnapshotBackend: @unchecked Sendable {
   {
     let libraryPath = try resolveLibraryPath(path)
     let sourceDB = try photosDatabasePath(in: libraryPath)
-    let snapshotURL = try copyDatabaseSnapshot(sourceDB)
-    let database = try SQLiteReadOnlyDatabase(path: snapshotURL.path, libraryPath: libraryPath)
-    defer { database.close() }
-    return try body(database)
+    return try withSQLiteSnapshot(sourceDB, libraryPath: libraryPath, fileManager: fileManager, body)
   }
 
   private func record(for path: String, isSystem: Bool, isLastOpened: Bool) -> PhotosLibraryRecord {
@@ -416,11 +413,12 @@ public struct PhotosLibrarySnapshotBackend: @unchecked Sendable {
     -> PhotosLibraryRecord
   {
     let sourceDB = try photosDatabasePath(in: path)
-    let snapshotURL = try copyDatabaseSnapshot(sourceDB)
-    let database = try SQLiteReadOnlyDatabase(path: snapshotURL.path, libraryPath: path)
-    defer { database.close() }
-
-    let metadata = try photosDatabaseMetadata(database: database, sourcePath: sourceDB.path)
+    let (metadata, counts) = try withSQLiteSnapshot(
+      sourceDB, libraryPath: path, fileManager: fileManager
+    ) { database in
+      let metadata = try photosDatabaseMetadata(database: database, sourcePath: sourceDB.path)
+      return (metadata, try libraryInfoCounts(database: database))
+    }
     let url = URL(fileURLWithPath: path)
     return PhotosLibraryRecord(
       id: "photos-library:\(photosSHA256Hex(path))",
@@ -433,7 +431,7 @@ public struct PhotosLibrarySnapshotBackend: @unchecked Sendable {
       databaseVersion: metadata.databaseVersion,
       modelVersion: metadata.modelVersion,
       photosVersion: metadata.photosVersion,
-      counts: try libraryInfoCounts(database: database)
+      counts: counts
     )
   }
 
@@ -874,24 +872,6 @@ public struct PhotosLibrarySnapshotBackend: @unchecked Sendable {
       return false
     }
     return sqlite3_step(statement) == SQLITE_ROW
-  }
-
-  private func copyDatabaseSnapshot(_ source: URL) throws -> URL {
-    let temp = fileManager.temporaryDirectory
-      .appendingPathComponent("apple-cli-photos-\(UUID().uuidString)", isDirectory: true)
-    try fileManager.createDirectory(at: temp, withIntermediateDirectories: true)
-    let destination = temp.appendingPathComponent(source.lastPathComponent)
-    try fileManager.copyItem(at: source, to: destination)
-    for suffix in ["-wal", "-shm"] {
-      let sidecar = URL(fileURLWithPath: source.path + suffix)
-      if fileManager.fileExists(atPath: sidecar.path) {
-        try fileManager.copyItem(
-          at: sidecar,
-          to: URL(fileURLWithPath: destination.path + suffix)
-        )
-      }
-    }
-    return destination
   }
 }
 
@@ -3032,10 +3012,11 @@ private func searchInfoLabelsByUUID(libraryPath: String) throws -> [String: [Str
     return [:]
   }
 
-  let snapshotURL = try copySQLiteSnapshot(searchDatabase)
-  let database = try SQLiteReadOnlyDatabase(path: snapshotURL.path, libraryPath: libraryPath)
-  defer { database.close() }
+  return try withSQLiteSnapshot(
+    searchDatabase, libraryPath: libraryPath, searchInfoLabelsByUUID(database:))
+}
 
+private func searchInfoLabelsByUUID(database: SQLiteReadOnlyDatabase) throws -> [String: [String]] {
   guard try database.tableExists("ga"),
     try database.tableExists("groups"),
     try database.tableExists("assets")
@@ -3072,22 +3053,30 @@ private func searchInfoLabelsByUUID(libraryPath: String) throws -> [String: [Str
   return labelsByUUID.mapValues { $0.sorted() }
 }
 
-private func copySQLiteSnapshot(_ source: URL) throws -> URL {
-  let temp = FileManager.default.temporaryDirectory
-    .appendingPathComponent("apple-cli-sqlite-\(UUID().uuidString)", isDirectory: true)
-  try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+private func withSQLiteSnapshot<T>(
+  _ source: URL, libraryPath: String, fileManager: FileManager = .default,
+  _ body: (SQLiteReadOnlyDatabase) throws -> T
+) throws -> T {
+  let temp = fileManager.temporaryDirectory
+    .appendingPathComponent("apple-cli-photos-\(UUID().uuidString)", isDirectory: true)
+  try fileManager.createDirectory(
+    at: temp, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+  defer { try? fileManager.removeItem(at: temp) }
+
   let destination = temp.appendingPathComponent(source.lastPathComponent)
-  try FileManager.default.copyItem(at: source, to: destination)
+  try fileManager.copyItem(at: source, to: destination)
   for suffix in ["-wal", "-shm"] {
     let sidecar = URL(fileURLWithPath: source.path + suffix)
-    if FileManager.default.fileExists(atPath: sidecar.path) {
-      try FileManager.default.copyItem(
+    if fileManager.fileExists(atPath: sidecar.path) {
+      try fileManager.copyItem(
         at: sidecar,
         to: URL(fileURLWithPath: destination.path + suffix)
       )
     }
   }
-  return destination
+  let database = try SQLiteReadOnlyDatabase(path: destination.path, libraryPath: libraryPath)
+  defer { database.close() }
+  return try body(database)
 }
 
 private func photosSearchUUID(uuid0: String?, uuid1: String?) -> String? {
@@ -4730,6 +4719,7 @@ private final class SQLiteReadOnlyDatabase {
     let result = sqlite3_open_v2(openTarget, &handle, flags, nil)
     guard result == SQLITE_OK else {
       let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "unknown sqlite error"
+      if let handle { sqlite3_close(handle) }
       throw CLIError(
         code: .backendUnavailable,
         message: "Failed to open Photos database snapshot read-only.",

@@ -2802,6 +2802,39 @@ public struct NotesTarget: ParsableCommand {
 extension NotesTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["accounts", "list"], ["accounts", "workflow", "audit"], ["folders", "list"],
+        ["folders", "workflow", "audit"], ["folders", "move-impact"], ["smart-folders", "list"],
+        ["smart-folders", "notes"], ["smart-folders", "criteria"], ["smart-folders", "explain"],
+        ["smart-folders", "reasoning"], ["smart-folders", "audit"],
+        ["smart-folders", "workflow", "audit"], ["smart-folders", "filters", "audit"],
+        ["tags", "list"], ["tags", "search"], ["tags", "audit"], ["attachments", "list"],
+        ["attachments", "search"], ["attachments", "audit"], ["attachments", "workflow", "audit"],
+        ["attachments", "scan", "search"], ["attachments", "scan", "inspect"],
+        ["attachments", "pdf", "inspect"], ["attachments", "pdf", "search"],
+        ["attachments", "image", "search"], ["attachments", "image", "description", "get"],
+        ["attachments", "image", "objects"], ["attachments", "drawing", "search"],
+        ["attachments", "audio", "audit"], ["attachments", "audio", "search"], ["links", "list"],
+        ["links", "audit"], ["links", "backlinks"], ["links", "resolve"], ["body", "structure"],
+        ["body", "surfaces"], ["body", "format", "audit"], ["body", "collapsible", "list"],
+        ["body", "table", "list"], ["body", "math", "audit"], ["body", "math", "list"],
+        ["body", "math", "verify-expression"], ["state", "read"], ["state", "audit"],
+        ["state", "lockability"], ["state", "collaboration", "audit"],
+        ["state", "security", "audit"], ["settings", "read"], ["settings", "audit"],
+        ["notes", "list"], ["notes", "guide", "audit"], ["notes", "workflow", "audit"],
+        ["notes", "workflow", "shortcuts", "audit"], ["notes", "search"],
+        ["notes", "search", "audit"], ["notes", "search", "natural-language"],
+        ["notes", "search", "attachment-content"], ["notes", "search", "locked-title"],
+        ["notes", "read"], ["notes", "import", "audit"], ["notes", "export", "audit"],
+        ["doctor", "store"], ["doctor", "note"], ["doctor", "folder"], ["doctor", "account"],
+        ["doctor", "write-lab"], ["doctor", "rich-lab"]:
+        break
+      case ["attachments", "audio", "transcript"], ["attachments", "markup", "inspect"],
+        ["state", "participants"], ["state", "activity"]:
+        if options.targetOption("output") != nil { try CLISafety.requireWrite(options) }
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try NotesCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

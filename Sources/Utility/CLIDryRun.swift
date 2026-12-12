@@ -59,7 +59,7 @@ public struct CLIDryRunRequirements: Codable, Equatable, Sendable {
     permissions: [String] = [],
     notes: [String] = []
   ) {
-    self.allowFlags = allowFlags
+    self.allowFlags = ["--allow-write"] + allowFlags
     self.permissions = permissions
     self.notes = notes
   }
@@ -89,6 +89,16 @@ public enum CLISafetyCategory: String, Codable, Equatable, Sendable {
 }
 
 public enum CLISafety {
+  // Check the parsed leaf before opening its backend. Target-specific gates still run afterwards.
+  public static func requireWrite(_ options: CLIOptions) throws {
+    guard options.dryRun || options.allowWrite else {
+      throw CLIError(
+        code: .unsafeMutationRefused,
+        message: "This action requires `--allow-write`. Use `--dry-run` to preview where supported.",
+        details: ["required_flag": "--allow-write"])
+    }
+  }
+
   public static func dryRun(
     target: String,
     operation: String,

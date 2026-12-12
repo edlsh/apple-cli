@@ -165,6 +165,12 @@ public struct FinderTarget: ParsableCommand {
 extension FinderTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["items", "list"], ["items", "search"], ["items", "metadata"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try FinderCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

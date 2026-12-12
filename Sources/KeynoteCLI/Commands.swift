@@ -135,6 +135,13 @@ public struct KeynoteTarget: ParsableCommand {
 extension KeynoteTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["presentations", "list"], ["presentations", "search"], ["presentations", "read"],
+        ["slides", "list"], ["previews", "list"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try KeynoteCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

@@ -155,6 +155,14 @@ public struct CalendarTarget: ParsableCommand {
 extension CalendarTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["sources", "list"], ["sources", "read"], ["calendars", "list"], ["calendars", "read"],
+        ["events", "list"], ["events", "search"], ["events", "read"], ["events", "occurrences"],
+        ["events", "stats"], ["availability", "check"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try CalendarCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

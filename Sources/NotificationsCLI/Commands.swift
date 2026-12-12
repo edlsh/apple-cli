@@ -155,6 +155,14 @@ public struct NotificationsTarget: ParsableCommand {
 extension NotificationsTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["notifications", "preview"], ["notifications", "settings"],
+        ["notifications", "pending", "list"], ["notifications", "pending", "read"],
+        ["notifications", "delivered", "list"], ["notifications", "delivered", "read"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try NotificationsCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

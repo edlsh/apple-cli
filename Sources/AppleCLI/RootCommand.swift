@@ -25,7 +25,9 @@ struct RootCommand: ParsableCommand {
     discussion: """
       Use `apple --help` to discover targets, then `apple <target> --help` and \
       `apple <target> <resource?> <action> --help` for command details.
-      Use `--json` for scripts, agents, and MCP clients. `--json` never authorizes writes.
+      Commands are read-only by default. Use `--dry-run` to preview supported changes.
+      Writes and external actions require `--allow-write` plus any command-specific risk flags.
+      Use `--json` for structured output.
       Use `<target> doctor --json` for setup, dependency, permission, and readiness diagnostics.
       See Documentation/Reference/AppleCLIUserGuide.md in the source package for the usage manual.
       """,

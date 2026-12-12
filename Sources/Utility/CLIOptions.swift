@@ -6,6 +6,7 @@ public struct CLIOptions: Equatable, Sendable {
   public var verbose: Bool
   public var limit: Int?
   public var dryRun: Bool
+  public var allowWrite: Bool
   public var safetyFlags: Set<String>
   public var targetOptions: [String: String]
   public var targetFlags: Set<String>
@@ -19,6 +20,7 @@ public struct CLIOptions: Equatable, Sendable {
     verbose: Bool = false,
     limit: Int? = nil,
     dryRun: Bool = false,
+    allowWrite: Bool = false,
     safetyFlags: Set<String> = [],
     targetOptions: [String: String] = [:],
     targetFlags: Set<String> = [],
@@ -31,6 +33,7 @@ public struct CLIOptions: Equatable, Sendable {
     self.verbose = verbose
     self.limit = limit
     self.dryRun = dryRun
+    self.allowWrite = allowWrite
     self.safetyFlags = safetyFlags
     self.targetOptions = targetOptions
     self.targetFlags = targetFlags

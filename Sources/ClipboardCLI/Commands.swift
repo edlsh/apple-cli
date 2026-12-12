@@ -104,6 +104,12 @@ public struct ClipboardTarget: ParsableCommand {
 extension ClipboardTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["clipboard", "types"], ["clipboard", "read"], ["clipboard", "items", "read"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try ClipboardCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable, message: "Clipboard command is unavailable.",

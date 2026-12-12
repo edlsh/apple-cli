@@ -86,6 +86,12 @@ public struct FaceTimeTarget: ParsableCommand {
 extension FaceTimeTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["contacts", "resolve"], ["calls", "prepare"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try FaceTimeCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,
