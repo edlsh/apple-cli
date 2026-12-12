@@ -1,7 +1,10 @@
 import Utility
 
 public func remindersDoctorChecks() -> [CLIDoctorCheck] {
-  let command = RemindersCommand()
+  remindersDoctorChecks { RemindersCommand().reminderKitReadAccessDoctorCheck() }
+}
+
+func remindersDoctorChecks(readAccess: () -> CLIDoctorCheck) -> [CLIDoctorCheck] {
   return [
     CLIDoctorCheck(
       name: "reminderkit_implementation",
@@ -15,6 +18,6 @@ public func remindersDoctorChecks() -> [CLIDoctorCheck] {
         "Reminder mutations resolve identity, save through ReminderKit, and verify the requested state."
     ),
     reminderKitDoctorCheck(),
-    command.reminderKitReadAccessDoctorCheck(),
+    readAccess(),
   ]
 }

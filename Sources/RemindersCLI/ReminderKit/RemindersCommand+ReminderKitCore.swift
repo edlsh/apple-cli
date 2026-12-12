@@ -374,7 +374,20 @@ extension RemindersCommand {
     do {
       let store = try coreReminderKitStore(operation: "doctor-read-access")
       var accountError: AnyObject?
-      let accounts = store.fetchAccountsWithError(&accountError) as? [REMAccount] ?? []
+      guard let accounts = store.fetchAccountsWithError(&accountError) as? [REMAccount],
+        accountError == nil
+      else {
+        return CLIDoctorCheck(
+          name: "reminderkit_read_access",
+          status: .backendUnavailable,
+          message: "ReminderKit could not fetch reminder accounts.",
+          details: [
+            "mechanism": "reminderkit",
+            "accounts_error": accountError.map { reminderKitErrorSummary($0) }
+              ?? "ReminderKit returned no account collection.",
+          ]
+        )
+      }
 
       let lists: [REMList]
       var listFailure: Error?
@@ -422,9 +435,6 @@ extension RemindersCommand {
         "sections_sample": "\(sectionCount)",
         "sampled_lists_for_sections": "\(min(lists.count, 10))",
       ]
-      if let accountError {
-        details["accounts_error"] = reminderKitErrorSummary(accountError)
-      }
       if let listFailure {
         details["lists_error"] = reminderKitErrorSummary(listFailure)
       }
@@ -438,12 +448,14 @@ extension RemindersCommand {
         details["section_errors"] = sectionErrors.prefix(3).joined(separator: "\n")
       }
 
-      let status: CLIDoctorStatus = listFailure != nil || reminderFailure != nil ? .warning : .ok
+      let incomplete = listFailure != nil || reminderFailure != nil || smartListError != nil
+        || !sectionErrors.isEmpty
       return CLIDoctorCheck(
         name: "reminderkit_read_access",
-        status: status,
-        message:
-          "ReminderKit read APIs are available for accounts, lists, reminders, Smart Lists, and list sections.",
+        status: incomplete ? .warning : .ok,
+        message: incomplete
+          ? "Some ReminderKit read checks failed. See the diagnostic details."
+          : "ReminderKit read APIs are available for accounts, lists, reminders, Smart Lists, and list sections.",
         details: details
       )
     } catch {

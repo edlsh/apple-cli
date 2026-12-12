@@ -9,7 +9,7 @@ public struct NotesTarget: ParsableCommand {
 
   public static let configuration = CommandConfiguration(
     commandName: "notes",
-    abstract: "Notes accounts, folders, tags, note reads, search, and dry-run writes.",
+    abstract: "Notes accounts, folders, tags, reads, search, write previews, and authorized edits.",
     version: CLIVersion.current,
     subcommands: [
       Accounts.self, Folders.self, SmartFolders.self, Tags.self, Attachments.self, Links.self,
@@ -3056,6 +3056,10 @@ public struct NotesTargetOptions: ParsableArguments, Sendable {
 }
 
 public func notesDoctorChecks() -> [CLIDoctorCheck] {
+  notesDoctorChecks(sqliteReader: SQLiteReader(), includeReadParity: notesReadParityDoctorCheckEnabled())
+}
+
+func notesDoctorChecks(sqliteReader: SQLiteReader, includeReadParity: Bool = false) -> [CLIDoctorCheck] {
   var checks = [
     .localPathExists(
       name: "notes_app",
@@ -3063,14 +3067,14 @@ public func notesDoctorChecks() -> [CLIDoctorCheck] {
       presentMessage: "Notes app bundle is present.",
       missingMessage: "Notes app bundle was not found at the expected system path."
     ),
-    notesStoreDoctorCheck(),
+    notesStoreDoctorCheck(sqliteReader: sqliteReader),
     notesImplementationDoctorCheck(),
     notesRuntimeReadinessDoctorCheck(),
     notesWriteCapabilityDoctorCheck(),
     notesRichCapabilityDoctorCheck(),
   ]
 
-  if notesReadParityDoctorCheckEnabled() {
+  if includeReadParity {
     checks.append(notesReadParityDoctorCheck())
   }
 
