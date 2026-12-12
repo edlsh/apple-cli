@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import Utility
 
-@testable import MailCLI
-@testable import MessagesCLI
 @testable import NotesCLI
 @testable import RemindersCLI
 @testable import SafariCLI
@@ -54,8 +52,6 @@ struct ErrorPrivacyTests {
       NSAppleScript.errorMessage: "private-app-content-canary /tmp/private-file-canary",
     ]
     let errors = [
-      MailCLI.automationError(errorInfo),
-      MessagesCLI.messagesAutomationError(errorInfo),
       NotesCLI.automationError(errorInfo),
       SafariCLI.safariAutomationError(errorInfo),
     ]
@@ -67,16 +63,12 @@ struct ErrorPrivacyTests {
       #expect(!output.contains("private-app-content-canary"))
       #expect(!output.contains("private-file-canary"))
     }
-    #expect(errors[0].code == (number == -1743 ? .permissionDenied : .backendUnavailable))
     #expect(
-      errors[1].code
-        == (number == -1743 ? .permissionDenied : number == -1728 ? .notFound : .backendUnavailable))
-    #expect(
-      errors[2].code
+      errors[0].code
         == ([-1743, -25211].contains(number)
           ? .permissionDenied : number == -1712 ? .timeout : .backendUnavailable))
     #expect(
-      errors[3].code
+      errors[1].code
         == ([-1743, -25211].contains(number)
           ? .permissionDenied
           : number == -1712 ? .timeout : number == -1728 ? .notFound : .backendUnavailable))

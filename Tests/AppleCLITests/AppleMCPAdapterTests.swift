@@ -83,13 +83,13 @@ struct AppleMCPAdapterTests {
     let targets = targetValues.compactMap { $0.stringValue }
 
     #expect(result.isError == false)
-    #expect(targets.count == 19)
+    #expect(targets.count == 15)
     #expect(targets.contains("notes"))
     #expect(targets.contains("safari"))
     #expect(targets.contains("photos"))
     #expect(targets.contains("notifications"))
-    #expect(targets.contains("intelligence"))
-    #expect(targets.contains("tcc"))
+    #expect(!targets.contains("intelligence"))
+    #expect(!targets.contains("tcc"))
     #expect(!targets.contains("apple-cli-mcp"))
   }
 
@@ -109,12 +109,12 @@ struct AppleMCPAdapterTests {
     let targetEnumValues = try #require(target["enum"]?.arrayValue)
     let targetEnum = targetEnumValues.compactMap { $0.stringValue }
 
-    #expect(targetEnum.count == 19)
+    #expect(targetEnum.count == 15)
     #expect(targetEnum.contains("calendar"))
     #expect(targetEnum.contains("safari"))
     #expect(targetEnum.contains("photos"))
-    #expect(targetEnum.contains("intelligence"))
-    #expect(targetEnum.contains("tcc"))
+    #expect(!targetEnum.contains("intelligence"))
+    #expect(!targetEnum.contains("tcc"))
     let description = try #require(runTool.description)
     #expect(description.contains("dry-run"))
     #expect(description.contains("--allow-*"))

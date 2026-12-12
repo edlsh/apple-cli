@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key>
-  <string>io.github.computer-mcp.apple-cli</string>
+  <string>io.github.edlsh.apple-cli</string>
   <key>CFBundleExecutable</key>
   <string>apple</string>
   <key>CFBundleName</key>

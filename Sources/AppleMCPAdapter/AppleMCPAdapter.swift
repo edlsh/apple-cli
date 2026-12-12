@@ -324,8 +324,6 @@ public struct AppleMCPAdapter: Sendable {
     "calendar",
     "reminders",
     "contacts",
-    "mail",
-    "messages",
     "maps",
     "finder",
     "numbers",
@@ -337,8 +335,6 @@ public struct AppleMCPAdapter: Sendable {
     "print",
     "clipboard",
     "notifications",
-    "intelligence",
-    "tcc",
   ]
 
   private let runner: any CLIProcessRunning

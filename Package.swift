@@ -143,10 +143,6 @@ let package = Package(
       dependencies: ["Utility", argumentParser]
     ),
     .target(
-      name: "IntelligenceCLI",
-      dependencies: ["Utility", argumentParser]
-    ),
-    .target(
       name: "NotesCLI",
       dependencies: [
         "Utility",
@@ -160,14 +156,6 @@ let package = Package(
       ],
       swiftSettings: notesFrameworkSwiftSettings,
       linkerSettings: notesFrameworkLinkerSettings
-    ),
-    .target(
-      name: "MailCLI",
-      dependencies: ["Utility", argumentParser]
-    ),
-    .target(
-      name: "MessagesCLI",
-      dependencies: ["Utility", argumentParser, subprocess]
     ),
     .target(
       name: "NumbersCLI",
@@ -206,10 +194,6 @@ let package = Package(
       dependencies: ["Utility", argumentParser, subprocess]
     ),
     .target(
-      name: "TCCCLI",
-      dependencies: ["Utility", argumentParser, subprocess]
-    ),
-    .target(
       name: "AppleMCPAdapter",
       dependencies: ["Utility", mcp, subprocess]
     ),
@@ -222,10 +206,7 @@ let package = Package(
         "ContactsCLI",
         "ClipboardCLI",
         "NotificationsCLI",
-        "IntelligenceCLI",
         "NotesCLI",
-        "MailCLI",
-        "MessagesCLI",
         "NumbersCLI",
         "PagesCLI",
         "KeynoteCLI",
@@ -235,7 +216,6 @@ let package = Package(
         "SafariCLI",
         "PhotosCLI",
         "PrintCLI",
-        "TCCCLI",
         argumentParser,
       ],
       exclude: ["Info.plist"],
@@ -261,10 +241,7 @@ let package = Package(
         "ContactsCLI",
         "ClipboardCLI",
         "NotificationsCLI",
-        "IntelligenceCLI",
         "NotesCLI",
-        "MailCLI",
-        "MessagesCLI",
         "NumbersCLI",
         "PagesCLI",
         "KeynoteCLI",
@@ -274,7 +251,6 @@ let package = Package(
         "SafariCLI",
         "PhotosCLI",
         "PrintCLI",
-        "TCCCLI",
         mcp,
         argumentParser,
       ],
