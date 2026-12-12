@@ -121,6 +121,8 @@ struct CLIExecutableTests {
   @Test func parsingErrorsRemainStructured() throws {
     for arguments in [
       ["unknown-target", "--json"], ["notes", "list", "--unknown-flag", "--json", "--pretty"],
+      ["finder", "items", "list", "--path", ".", "--limit=-1", "--json"],
+      ["reminders", "lists", "icons", "list", "--limit", "0", "--json"],
     ] {
       let result = try cli(arguments)
       #expect(result.exitCode == 2)

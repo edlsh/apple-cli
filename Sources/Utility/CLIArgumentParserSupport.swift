@@ -11,8 +11,15 @@ public struct CLISharedOptions: ParsableArguments, Sendable {
   @Flag(help: "Emit additional diagnostics where supported.")
   public var verbose = false
 
-  @Option(help: "Output cap for list/search style commands.")
+  @Option(help: "Positive output cap for list/search style commands.", transform: CLISharedOptions.parseLimit)
   public var limit: Int?
+
+  public static func parseLimit(_ value: String) throws -> Int {
+    guard let limit = Int(value), limit > 0 else {
+      throw ValidationError("`--limit` requires a positive integer value.")
+    }
+    return limit
+  }
 
   @Flag(
     name: .customLong("dry-run"),
