@@ -177,7 +177,16 @@ struct FinderCommandTests {
 
     let dryRun = try #require(try command.run(options: dryRunOptions))
     let dryRunObject = try jsonObject(dryRun.stdout ?? "")
-    _ = dryRunObject["data"] as? [String: Any]
+    #expect((dryRunObject["data"] as? [String: Any])?["mode"] as? String == "dry-run")
+    for (path, code) in [
+      ("/tmp/example/Project", CLIErrorCode.validationError), ("/tmp/missing/Moved", .notFound),
+    ] {
+      var invalid = dryRunOptions
+      invalid.targetOptions["to"] = path
+      let error = #expect(throws: CLIError.self) { try command.run(options: invalid) }
+      #expect(error?.code == code)
+    }
+    #expect(backend.movedItems.isEmpty)
 
     let executeOptions = try CLIOptionsFixture.parse([
       "items",
