@@ -94,6 +94,12 @@ public struct PagesTarget: ParsableCommand {
 extension PagesTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["documents", "list"], ["documents", "search"], ["documents", "read"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try PagesCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

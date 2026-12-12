@@ -223,6 +223,14 @@ public struct MapsTarget: ParsableCommand {
 extension MapsTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["places", "search"], ["places", "read"], ["favorites", "list"], ["favorites", "read"],
+        ["collections", "list"], ["collections", "read"], ["collections", "places", "list"],
+        ["directions", "preview"], ["directions", "calculate"], ["directions", "eta"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try MapsCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

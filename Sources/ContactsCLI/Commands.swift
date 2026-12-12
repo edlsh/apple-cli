@@ -151,6 +151,13 @@ public struct ContactsTarget: ParsableCommand {
 extension ContactsTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["contacts", "search"], ["contacts", "duplicates"], ["contacts", "read"],
+        ["groups", "list"], ["groups", "members"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try ContactsCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

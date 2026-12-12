@@ -19,6 +19,9 @@ public struct CLISharedOptions: ParsableArguments, Sendable {
     help: "Run validation and resolution for a mutation, then stop before side effects.")
   public var dryRun = false
 
+  @Flag(help: "Authorize this write or external action. Additional risk flags still apply.")
+  public var allowWrite = false
+
   @Flag(
     name: .customLong("allow-destructive-selection"),
     help: "Allow a command to mutate or delete a dynamically selected set.")
@@ -47,6 +50,7 @@ public struct CLISharedOptions: ParsableArguments, Sendable {
     verbose: Bool = false,
     limit: Int? = nil,
     dryRun: Bool = false,
+    allowWrite: Bool = false,
     allowDestructiveSelection: Bool = false,
     allowExternalDispatch: Bool = false,
     allowArtifactAction: Bool = false,
@@ -57,6 +61,7 @@ public struct CLISharedOptions: ParsableArguments, Sendable {
     self.verbose = verbose
     self.limit = limit
     self.dryRun = dryRun
+    self.allowWrite = allowWrite
     self.allowDestructiveSelection = allowDestructiveSelection
     self.allowExternalDispatch = allowExternalDispatch
     self.allowArtifactAction = allowArtifactAction
@@ -74,6 +79,7 @@ public struct CLISharedOptions: ParsableArguments, Sendable {
       verbose: verbose,
       limit: limit,
       dryRun: dryRun,
+      allowWrite: allowWrite,
       safetyFlags: CLITargetOptionBuilder.flags([
         ("allow-destructive-selection", allowDestructiveSelection),
         ("allow-external-dispatch", allowExternalDispatch),

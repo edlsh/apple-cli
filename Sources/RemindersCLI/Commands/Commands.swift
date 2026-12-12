@@ -40,6 +40,16 @@ public struct RemindersTarget: ParsableCommand {
 extension RemindersTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["lists", "list"], ["lists", "icons", "list"], ["lists", "groups", "list"],
+        ["tags", "list"], ["sections", "list"], ["attachments", "list"], ["notes", "read"],
+        ["templates", "list"], ["templates", "sections", "list"], ["templates", "items", "list"],
+        ["templates", "items", "read"], ["reminders", "list"], ["reminders", "search"],
+        ["reminders", "read"], ["doctor", "item"], ["doctor", "list"], ["doctor", "store"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try RemindersCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

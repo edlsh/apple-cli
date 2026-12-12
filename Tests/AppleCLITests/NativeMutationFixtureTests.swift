@@ -17,7 +17,7 @@ struct NativeMutationFixtureTests {
     let body = "  literal 👩🏽‍💻 e\u{301} [] \\ quote\"\nUnchanged second paragraph.\n\n"
     try run.withCleanup { run in
       let created = try run.cli.decode(NotesNoteDetail.self,
-        arguments: ["notes", "create", "--folder", run.scope.containerID,
+        arguments: ["notes", "create", "--allow-write", "--folder", run.scope.containerID,
           "--title", run.ledger.intentTitle, "--body", body], key: "note")
       try run.register(id: created.id, title: created.title, containerID: run.scope.containerID)
       try run.evidence.record("created", value: created)
@@ -190,7 +190,7 @@ struct NativeMutationFixtureTests {
     try run.requireEmptyContainer()
     try run.withCleanup { run in
       let created = try run.cli.decode(ReminderDetail.self,
-        arguments: ["reminders", "create", "--list", run.scope.containerID,
+        arguments: ["reminders", "create", "--allow-write", "--list", run.scope.containerID,
           "--title", run.ledger.intentTitle, "--notes", "Unchanged 👩🏽‍💻 e\u{301}", "--priority", "5"], key: "reminder")
       try run.register(id: created.id, title: created.title, containerID: created.listId)
       try run.evidence.record("created", value: created)
@@ -311,6 +311,7 @@ private final class NativeFixtureRun {
   }
 
   func command(_ phase: String, _ arguments: [String]) throws -> [String: Any] {
+    let arguments = arguments + ["--allow-write"]
     let data = try cli.data(arguments)
     try evidence.recordJSON(phase, value: ["arguments": arguments, "data": data])
     return data
@@ -396,7 +397,7 @@ struct NativeNoteFixtureCleanup {
     guard let notes = data["notes"] as? [[String: Any]], notes.count == 1,
       notes[0]["id"] as? String == item.id, notes[0]["title"] as? String == item.title
     else { throw NativeFixtureManifest.refused("trashed_note_identity_unverified") }
-    let arguments = ["notes", "purge", "--id", item.id, "--allow-destructive-selection"]
+    let arguments = ["notes", "purge", "--id", item.id, "--allow-write", "--allow-destructive-selection"]
     let result = try cli.data(arguments)
     try record(arguments, result)
     if let after = try cli.dataOrNotFound(search) {

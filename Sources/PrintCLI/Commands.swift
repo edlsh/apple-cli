@@ -105,6 +105,12 @@ public struct PrintTarget: ParsableCommand {
 extension PrintTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["printers", "list"], ["printers", "read"], ["jobs", "list"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try PrintCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

@@ -28,7 +28,7 @@ struct RemindersAttachmentExportTests {
     let outputPath = output.path.hasPrefix("/var/") ? "/private" + output.path : output.path
     let preview: CLIDryRun = try fixture.decode(
       fixture.export(output, selector: "meeting.pdf", dryRun: true))
-    #expect(preview.requirements.allowFlags == ["--allow-artifact-action"])
+    #expect(preview.requirements.allowFlags == ["--allow-write", "--allow-artifact-action"])
     #expect(preview.wouldMutate.first?.identifier == outputPath)
     #expect(preview.wouldMutate.first?.fields["sha512"] == item.sha512)
     #expect(!FileManager.default.fileExists(atPath: output.path))

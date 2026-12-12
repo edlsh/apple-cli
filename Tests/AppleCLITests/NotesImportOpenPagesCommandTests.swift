@@ -293,7 +293,7 @@ struct NotesImportOpenPagesCommandTests {
     #expect(normalized?["rich_format_count"] as? String == "1")
     #expect(normalized?["enex_count"] as? String == "1")
     #expect((normalized?["source_path_sha256"] as? String)?.count == 64)
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-destructive-selection"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-destructive-selection"])
     #expect(requirementNotes.contains { $0.contains("directory structure") })
     #expect(implementation.createdFolderDrafts.isEmpty)
     #expect(implementation.createdDrafts.isEmpty)
@@ -916,7 +916,7 @@ struct NotesImportOpenPagesCommandTests {
     #expect(summary?["application"] as? String == "Pages")
     #expect(summary?["file_count"] as? String == "2")
     #expect(summary?["tree_sha256"] != nil)
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-external-dispatch"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-external-dispatch"])
     #expect(pages.submissions.isEmpty)
 
     do {

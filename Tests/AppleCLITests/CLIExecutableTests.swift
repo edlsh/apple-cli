@@ -84,6 +84,26 @@ struct CLIExecutableTests {
     #expect(result.stderr.isEmpty)
   }
 
+  @Test func fileWriteNeedsExplicitApprovalInAdditionToItsArtifactFlag() throws {
+    let marker = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: marker) }
+    let args = ["finder", "items", "write-text", "--path", marker.path, "--text", "fixture", "--json"]
+
+    let refused = try cli(args + ["--allow-artifact-action"])
+    #expect(refused.exitCode == CLIErrorCode.unsafeMutationRefused.exitCode)
+    #expect(refused.stdout.contains("--allow-write"))
+    #expect(!FileManager.default.fileExists(atPath: marker.path))
+    #expect(try cli(args + ["--allow-write"]).exitCode == CLIErrorCode.unsafeMutationRefused.exitCode)
+
+    let preview = try cli(args + ["--dry-run"])
+    #expect(preview.exitCode == 0 && preview.stdout.contains("--allow-write"))
+    #expect(!FileManager.default.fileExists(atPath: marker.path))
+
+    let approved = try cli(args + ["--allow-write", "--allow-artifact-action"])
+    #expect(approved.exitCode == 0)
+    #expect(try String(contentsOf: marker, encoding: .utf8) == "fixture")
+  }
+
   @Test func parsingErrorsRemainStructured() throws {
     for arguments in [
       ["unknown-target", "--json"], ["notes", "list", "--unknown-flag", "--json", "--pretty"],

@@ -458,6 +458,16 @@ public struct SafariTarget: ParsableCommand {
 extension SafariTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["windows", "list"], ["window", "list"], ["window", "read"], ["window", "profile"],
+        ["window", "tab", "list"], ["tabs", "list"], ["tabs", "current"], ["tabs", "read"],
+        ["tab", "list"], ["tab", "current"], ["tab", "read"], ["tab", "group", "diagnose"],
+        ["tab", "group", "list"], ["tab", "group", "read"], ["profile", "list"],
+        ["profile", "read"], ["pages", "read"]:
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try SafariCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

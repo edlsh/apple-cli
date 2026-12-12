@@ -115,7 +115,7 @@ struct PrintCommandTests {
 
     #expect(data?["mode"] as? String == "dry-run")
     #expect(data?["operation"] as? String == "print.submit")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-external-dispatch"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-external-dispatch"])
     #expect(actions.submittedFiles.isEmpty)
 
     let executeOptions = try CLIOptionsFixture.parse([
@@ -210,7 +210,7 @@ struct PrintCommandTests {
 
     #expect(data?["mode"] as? String == "dry-run")
     #expect(data?["operation"] as? String == "print.cancel")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-external-dispatch"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-external-dispatch"])
     #expect(actions.cancelledJobIDs.isEmpty)
 
     let executeOptions = try CLIOptionsFixture.parse([

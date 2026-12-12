@@ -255,7 +255,7 @@ struct NotesStateAuditCommandTests {
 
     #expect(dryRunObject["ok"] as? Bool == true)
     #expect(dryRunData["operation"] as? String == "notes.state.activity")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["destination_path"] as? String == destination)
     #expect(FileManager.default.fileExists(atPath: destination) == false)
@@ -377,7 +377,7 @@ struct NotesStateAuditCommandTests {
 
     #expect(exportDryRunObject["ok"] as? Bool == true)
     #expect(exportDryRunData["operation"] as? String == "notes.state.participants")
-    #expect(exportDryRunRequirements["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(exportDryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(exportDryRunArgs["destination"] as? String == "artifact")
     #expect((exportDryRunArgs["output_path_sha256"] as? String)?.count == 64)
     #expect(FileManager.default.fileExists(atPath: destination) == false)
@@ -496,7 +496,7 @@ struct NotesStateAuditCommandTests {
     #expect(dryRunArgs["capability"] as? String == "unlock_locked_note")
     #expect(dryRunArgs["passphrase_source_kind"] as? String == "env")
     #expect((dryRunArgs["passphrase_source_sha256"] as? String)?.count == 64)
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect((dryRun.stdout ?? "").contains(environmentKey) == false)
     #expect((dryRun.stdout ?? "").contains(secret) == false)
     #expect(dryRunImplementation.noteUnlockDrafts.isEmpty)
@@ -580,7 +580,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["locked_notes_state_sha256"] as? String)?.count == 64)
     #expect((dryRunArgs["hint_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["hint_length"] as? String == "\(hint.utf8.count)")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.customPassphraseDrafts.isEmpty)
     #expect(dryRunOutput.contains("iCloud") == false)
     #expect(dryRunOutput.contains(environmentKey) == false)
@@ -682,7 +682,7 @@ struct NotesStateAuditCommandTests {
     #expect(dryRunArgs["scope"] as? String == "login-password")
     #expect((dryRunArgs["locked_notes_mode_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["locked_notes_mode_raw_value"] as? String == "2")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.lockedNotesMethodDrafts.isEmpty)
     #expect(dryRunOutput.contains("iCloud") == false)
 
@@ -766,7 +766,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["locked_notes_state_sha256"] as? String)?.count == 64)
     #expect((dryRunArgs["hint_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["hint_length"] as? String == "\(hint.utf8.count)")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.customPassphraseDrafts.isEmpty)
     #expect(dryRunOutput.contains("iCloud") == false)
     #expect(dryRunOutput.contains("NOTES_TEST_RESET_PASSPHRASE") == false)
@@ -864,7 +864,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["locked_notes_state_sha256"] as? String)?.count == 64)
     #expect((dryRunArgs["hint_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["hint_length"] as? String == "\(hint.utf8.count)")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.customPassphraseChangeDrafts.isEmpty)
     #expect(dryRunOutput.contains("iCloud") == false)
     #expect(dryRunOutput.contains("NOTES_TEST_OLD_PASSPHRASE") == false)
@@ -961,7 +961,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["action"] as? String == "lock")
     #expect(dryRunArgs["capability"] as? String == "note_lock_state_mutation")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.noteLockMutationDrafts.isEmpty)
 
     let missingAllowImplementation = StateAuditImplementation()
@@ -1049,7 +1049,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect((dryRunArgs["output_path_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["capability"] as? String == "session_unlocked_locked_content_export")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(FileManager.default.fileExists(atPath: destination) == false)
     #expect(dryRunImplementation.lockedContentExportDrafts.isEmpty)
 
@@ -1208,7 +1208,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["participant_target_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["requested_permission"] as? String == "read-write")
     #expect(dryRunArgs["capability"] as? String == "collaboration_share_mutation")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.collaborationShareDrafts.isEmpty)
     #expect((dryRun.stdout ?? "").contains("new@example.com") == false)
 
@@ -1365,7 +1365,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["requested_access_scope"] as? String == "invited-only")
     #expect(dryRunArgs["capability"] as? String == "collaboration_access_scope_mutation")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.collaborationAccessScopeDrafts.isEmpty)
 
     let missingAllowImplementation = StateAuditImplementation()
@@ -1495,6 +1495,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["capability"] as? String == "collaboration_stop_sharing")
     #expect(dryRunRequirements["allowFlags"] as? [String] == [
+      "--allow-write",
       "--allow-destructive-selection", "--allow-persistent-action",
     ])
     #expect(dryRunImplementation.collaborationStopSharingDrafts.isEmpty)
@@ -1568,6 +1569,7 @@ struct NotesStateAuditCommandTests {
     #expect(folderDryRunArgs["target_kind"] as? String == "folder")
     #expect((folderDryRunArgs["folder_id_sha256"] as? String)?.count == 64)
     #expect(folderDryRunRequirements["allowFlags"] as? [String] == [
+      "--allow-write",
       "--allow-destructive-selection", "--allow-persistent-action",
     ])
     #expect(folderDryRunImplementation.collaborationStopSharingDrafts.isEmpty)
@@ -1619,7 +1621,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["requested_allows_invites"] as? String == "false")
     #expect(dryRunArgs["capability"] as? String == "collaboration_invite_policy_mutation")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.collaborationInvitePolicyDrafts.isEmpty)
 
     let missingAllowImplementation = StateAuditImplementation()
@@ -1729,6 +1731,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["capability"] as? String == "collaboration_self_removal")
     #expect(dryRunRequirements["allowFlags"] as? [String] == [
+      "--allow-write",
       "--allow-destructive-selection", "--allow-persistent-action",
     ])
     #expect(dryRunImplementation.collaborationSelfRemovalDrafts.isEmpty)
@@ -1843,7 +1846,7 @@ struct NotesStateAuditCommandTests {
     #expect(dryRunArgs["requested_permission"] as? String == "read-only")
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect((dryRunArgs["target_sha256"] as? String)?.count == 64)
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.collaborationPermissionDrafts.isEmpty)
     #expect((dryRun.stdout ?? "").contains("ada@example.com") == false)
 
@@ -1931,7 +1934,7 @@ struct NotesStateAuditCommandTests {
     #expect(folderDryRunArgs["target_kind"] as? String == "folder")
     #expect((folderDryRunArgs["folder_id_sha256"] as? String)?.count == 64)
     #expect((folderDryRunArgs["target_sha256"] as? String)?.count == 64)
-    #expect(folderDryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(folderDryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(folderDryRunImplementation.collaborationPermissionDrafts.isEmpty)
     #expect((folderDryRun.stdout ?? "").contains("Private Shared Folder") == false)
     #expect((folderDryRun.stdout ?? "").contains("ada@example.com") == false)
@@ -2013,7 +2016,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect((dryRunArgs["target_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["capability"] as? String == "collaboration_participant_removal")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.collaborationParticipantRemovalDrafts.isEmpty)
     #expect((dryRun.stdout ?? "").contains("ada@example.com") == false)
 
@@ -2090,7 +2093,7 @@ struct NotesStateAuditCommandTests {
     #expect(dryRunData["operation"] as? String == "notes.state.hide-alerts")
     #expect(dryRunArgs["requested_hidden"] as? String == "true")
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.stateHideAlertsWrites.isEmpty)
     #expect(dryRunImplementation.noteStateReadIDs.isEmpty)
 
@@ -2182,7 +2185,7 @@ struct NotesStateAuditCommandTests {
     #expect((dryRunArgs["target_sha256"] as? String)?.count == 64)
     #expect((dryRunArgs["mention_text_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["mention_text_byte_count"] as? String == "23")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.collaborationMentionDrafts.isEmpty)
     #expect(dryRunOutput.contains("ada@example.com") == false)
     #expect(dryRunOutput.contains("Private mention context") == false)
@@ -2262,7 +2265,7 @@ struct NotesStateAuditCommandTests {
     #expect(dryRunData["operation"] as? String == "notes.state.close-locked")
     #expect(dryRunArgs["scope"] as? String == "all_authenticated_locked_objects_after_account_preflight")
     #expect((dryRunArgs["account_selector_sha256"] as? String)?.count == 64)
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.lockedSessionCloseDrafts.isEmpty)
 
     let missingAllowImplementation = StateAuditImplementation()
@@ -2330,7 +2333,7 @@ struct NotesStateAuditCommandTests {
     #expect(dryRunArgs["target_kind"] as? String == "note")
     #expect((dryRunArgs["note_id_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["destination"] as? String == "clipboard")
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(dryRunImplementation.collaborationLinkReads.isEmpty)
     #expect(dryRunClipboard.writtenTexts.isEmpty)
 
@@ -2429,7 +2432,7 @@ struct NotesStateAuditCommandTests {
 
     #expect(exportDryRunObject["ok"] as? Bool == true)
     #expect(exportDryRunData["operation"] as? String == "notes.state.copy-link")
-    #expect(exportDryRunRequirements["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(exportDryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(exportDryRunArgs["destination"] as? String == "artifact")
     #expect((exportDryRunArgs["folder_id_sha256"] as? String)?.count == 64)
     #expect((exportDryRunArgs["output_path_sha256"] as? String)?.count == 64)
@@ -2604,7 +2607,7 @@ struct NotesStateAuditCommandTests {
     #expect(dryRunData["operation"] as? String == "notes.settings.new-note-style")
     #expect((dryRunArgs["style_sha256"] as? String)?.count == 64)
     #expect(dryRunArgs["style"] as? String == nil)
-    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(dryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(implementation.settingsWriteOperations.isEmpty)
     #expect((dryRun.stdout ?? "").contains("heading") == false)
 
@@ -2685,7 +2688,7 @@ struct NotesStateAuditCommandTests {
     #expect(mentionDryRunData["operation"] as? String == "notes.settings.mention-notifications")
     #expect(mentionDryRunArgs["setting_id"] as? String == "allow_mention_notifications")
     #expect(mentionDryRunArgs["enabled"] as? String == "false")
-    #expect(mentionDryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(mentionDryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(implementation.settingsWriteOperations.isEmpty)
 
     let touchIDDryRun = try #require(try command.run(options: try CLIOptionsFixture.parse([
@@ -2701,7 +2704,7 @@ struct NotesStateAuditCommandTests {
     #expect((touchIDDryRunArgs["account_sha256"] as? String)?.count == 64)
     #expect(touchIDDryRunArgs["account"] as? String == nil)
     #expect(touchIDDryRunArgs["enabled"] as? String == "false")
-    #expect(touchIDDryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(touchIDDryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect((touchIDDryRun.stdout ?? "").contains("iCloud") == false)
     #expect(implementation.settingsWriteOperations.isEmpty)
 
@@ -2717,7 +2720,7 @@ struct NotesStateAuditCommandTests {
     #expect(textSizeDryRunArgs["setting_id"] as? String == "default_text_size")
     #expect((textSizeDryRunArgs["size_sha256"] as? String)?.count == 64)
     #expect(textSizeDryRunArgs["size"] as? String == nil)
-    #expect(textSizeDryRunRequirements["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(textSizeDryRunRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(implementation.settingsWriteOperations.isEmpty)
 
     let onMyMacImplementation = StateAuditImplementation(onMyMacAccountPresent: false)

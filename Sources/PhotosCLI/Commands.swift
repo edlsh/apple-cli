@@ -543,6 +543,28 @@ public struct PhotosTarget: ParsableCommand {
 extension PhotosTarget {
   fileprivate static func runCommand(options: CLIOptions) throws {
     do {
+      switch options.positionals {
+      case ["libraries", "list"], ["libraries", "info"], ["libraries", "compare"],
+        ["albums", "list"], ["albums", "read"], ["folders", "list"], ["folders", "read"],
+        ["media-items", "list"], ["media-items", "search"], ["media-items", "read"],
+        ["media-items", "dump"], ["media-items", "inspect"], ["selection", "list"],
+        ["exports", "report"], ["metadata", "keywords"], ["metadata", "persons"],
+        ["metadata", "places"], ["metadata", "labels"], ["database", "info"],
+        ["slideshow", "status"], ["slideshow", "running"]:
+        break
+      case ["database", "query"] where options.targetOption("raw-sql") == nil:
+        break
+      case ["templates", "render"]
+        where options.targetOption("source") == nil && options.targetOption("source-file") == nil:
+        break
+      case ["metadata", "exif"]
+        where options.targetOption("field") == nil && options.targetOption("destination") == nil:
+        break
+      case ["metadata", "sync"] where options.hasTargetFlag("report-only"):
+        break
+      default:
+        try CLISafety.requireWrite(options)
+      }
       guard let result = try PhotosCommand().run(options: options) else {
         throw CLIError(
           code: .backendUnavailable,

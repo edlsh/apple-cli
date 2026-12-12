@@ -26,7 +26,7 @@ struct NotesWebpageAttachmentCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.add-webpage")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["url"] as? String == urlString)
     #expect(summary?["url_sha256"] != nil)
@@ -95,7 +95,7 @@ struct NotesWebpageAttachmentCommandTests {
     let updateSummary = updateDryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(updateDryRunData?["operation"] as? String == "notes.attachments.update-webpage")
-    #expect(updateRequirements?["allowFlags"] as? [String] == [])
+    #expect(updateRequirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(updateSummary?["id"] as? String == "note-2")
     #expect(updateSummary?["attachment"] as? String == "webpage-added-1")
     #expect(updateSummary?["requested_attachment"] as? String == "webpage-added-1")

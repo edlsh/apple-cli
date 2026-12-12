@@ -3363,7 +3363,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.smart-folders.export-criteria")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["smart_folder_id"] as? String == "smart-folder-tags")
     #expect(summary?["byte_count"] as? String == "\(Data(expectedJSON.utf8).count)")
     #expect(summary?["sha256"] as? String == testSHA256Hex(expectedJSON))
@@ -3429,7 +3429,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.smart-folders.import-criteria")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["smart_folder_id"] as? String == "smart-folder-pinned")
     #expect(summary?["previous_query_sha256"] as? String == "pinned-smart-query-hash")
     #expect(summary?["source_byte_count"] as? String == "\(Data(queryJSON.utf8).count)")
@@ -3581,6 +3581,7 @@ struct NotesCommandTests {
 
     #expect(dryRunData["operation"] as? String == "notes.smart-folders.convert-folder")
     #expect(dryRunRequirements["allowFlags"] as? [String] == [
+      "--allow-write",
       "--allow-destructive-selection",
       "--allow-persistent-action",
     ])
@@ -6093,7 +6094,7 @@ struct NotesCommandTests {
     let normalized = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.recognized-text.export")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(normalized?["attachment"] as? String == image.id)
     #expect(normalized?["requested_attachment"] as? String == image.contentIdentifier)
     #expect(normalized?["attachment_family"] as? String == "photo_image")
@@ -6221,7 +6222,7 @@ struct NotesCommandTests {
     let normalized = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.recognized-text.generate")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(normalized?["attachment"] as? String == image.id)
     #expect(normalized?["requested_attachment"] as? String == image.contentIdentifier)
     #expect(normalized?["attachment_family"] as? String == "photo_image")
@@ -6337,7 +6338,7 @@ struct NotesCommandTests {
     let normalized = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.recognized-text.index")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(normalized?["attachment"] as? String == image.id)
     #expect(normalized?["requested_attachment"] as? String == image.contentIdentifier)
     #expect(normalized?["attachment_family"] as? String == "photo_image")
@@ -8512,7 +8513,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.export")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["attachment"] as? String == "attachment-1")
     #expect(summary?["byte_count"] as? String == "21")
     #expect(summary?["sha256"] != nil)
@@ -8603,7 +8604,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.export-pdf")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["attachment"] as? String == "attachment-scan-pdf")
     #expect(summary?["requested_attachment"] as? String == "attachment-scan-content")
     #expect(summary?["byte_count"] as? String == "\(expectedData.count)")
@@ -9773,7 +9774,7 @@ struct NotesCommandTests {
     let normalized = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.markup.inspect")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(normalized?["markup_model_byte_count"] as? String == "\(expectedMarkupData.count)")
     #expect(normalized?["markup_model_sha256"] != nil)
     #expect(FileManager.default.fileExists(atPath: output.path) == false)
@@ -9992,7 +9993,7 @@ struct NotesCommandTests {
     let normalized = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.audio.transcript")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(normalized?["content"] as? String == "summary")
     #expect(normalized?["byte_count"] as? String == "\(Data(expectedSummary.utf8).count)")
     #expect(normalized?["sha256"] != nil)
@@ -10178,7 +10179,7 @@ struct NotesCommandTests {
     let normalized = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.audio.copy-transcript")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-persistent-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-persistent-action"])
     #expect(normalized?["scope"] as? String == "clipboard")
     #expect(normalized?["content"] as? String == "transcript")
     #expect(normalized?["byte_count"] as? String == "\(Data(expectedTranscript.utf8).count)")
@@ -10475,7 +10476,7 @@ struct NotesCommandTests {
     let saveRequirements = try #require(saveDryRunData["requirements"] as? [String: Any])
     let saveSummary = try #require(saveDryRunData["normalizedArguments"] as? [String: Any])
     #expect(saveDryRunData["operation"] as? String == "notes.attachments.audio.save")
-    #expect(saveRequirements["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(saveRequirements["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(saveSummary["attachment"] as? String == seeded.id)
     #expect(saveSummary["attachment_family"] as? String == "audio_recording")
     #expect(saveSummary["byte_count"] as? String == "\(expectedAudio.count)")
@@ -10625,7 +10626,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.add")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["filename"] as? String == "Brief.txt")
     #expect(summary?["byte_count"] as? String == "\(sourceData.count)")
@@ -10694,7 +10695,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.copy")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["source_note_id_sha256"] != nil)
     #expect(summary?["source_attachment_id_sha256"] != nil)
     #expect(summary?["target_note_id"] as? String == "note-2")
@@ -10796,7 +10797,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.add")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["source_count"] as? String == "2")
     #expect(summary?["filenames"] as? String == "First.txt,Second.txt")
@@ -10896,7 +10897,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.rename")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["attachment"] as? String == seeded.attachment.id)
     #expect(summary?["requested_attachment"] as? String == "Brief.txt")
@@ -10974,7 +10975,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.attachments.remove")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["attachment"] as? String == seeded.attachment.id)
     #expect(summary?["requested_attachment"] as? String == "Brief.txt")
@@ -11046,7 +11047,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.export.pdf")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["byte_count"] as? String == "28")
     #expect(summary?["sha256"] != nil)
@@ -11137,7 +11138,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.export.markdown")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["byte_count"] as? String == "\(expectedMarkdown.count)")
     #expect(summary?["sha256"] != nil)
@@ -11256,7 +11257,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.export.markdown")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["includes_attachments"] as? String == "true")
     #expect(summary?["attachment_count"] as? String == "1")
     #expect(summary?["is_package"] as? String == "true")
@@ -11374,7 +11375,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.export.html")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["byte_count"] as? String == "\(expectedHTML.count)")
     #expect(summary?["sha256"] != nil)
@@ -11592,7 +11593,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.export.html")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["includes_attachments"] as? String == "true")
     #expect(summary?["attachment_count"] as? String == "1")
     #expect(summary?["is_package"] as? String == "true")
@@ -11714,7 +11715,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.export.rtf")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["byte_count"] as? String == "\(expectedRTF.count)")
     #expect(summary?["sha256"] != nil)
@@ -11807,7 +11808,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.export.rtfd")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-artifact-action"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-artifact-action"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["file_count"] as? String == "2")
     #expect(summary?["total_byte_count"] as? String == "\(expectedByteCount)")
@@ -12198,7 +12199,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.links.add")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["url"] as? String == urlString)
     #expect(summary?["url_sha256"] != nil)
@@ -12367,7 +12368,7 @@ struct NotesCommandTests {
     let dryRunOutput = dryRun.stdout ?? ""
 
     #expect(dryRunData?["operation"] as? String == "notes.links.add-app")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-app")
     #expect(summary?["url"] == nil)
     #expect(summary?["url_sha256"] != nil)
@@ -12476,7 +12477,7 @@ struct NotesCommandTests {
     let dryRunOutput = dryRun.stdout ?? ""
 
     #expect(dryRunData?["operation"] as? String == "notes.links.add-file")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["file_url_sha256"] != nil)
     #expect(summary?["path_sha256"] != nil)
@@ -12729,7 +12730,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.links.add-note")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["target"] as? String == "note-3")
     #expect(summary?["target_sha256"] != nil)
@@ -12935,7 +12936,7 @@ struct NotesCommandTests {
     let dryRunOutput = dryRun.stdout ?? ""
 
     #expect(dryRunData?["operation"] as? String == "notes.links.update-note")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-3")
     #expect(summary?["link"] as? String == "link-5")
     #expect(summary?["requested_link"] as? String == "link-5")
@@ -13149,7 +13150,7 @@ struct NotesCommandTests {
     let dryRunOutput = dryRun.stdout ?? ""
 
     #expect(dryRunData?["operation"] as? String == "notes.links.add-paragraph")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["target"] as? String == "note-3")
     #expect(summary?["target_paragraph_sha256"] as? String == "target-paragraph-anchor-hash")
@@ -13242,7 +13243,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.links.remove-note")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-3")
     #expect(summary?["link"] as? String == "link-5")
     #expect(summary?["requested_link"] as? String == "link-5")
@@ -13343,7 +13344,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.links.remove-paragraph")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-3")
     #expect(summary?["link"] as? String == "link-6")
     #expect(summary?["requested_link"] as? String == "link-6")
@@ -13450,7 +13451,7 @@ struct NotesCommandTests {
     let dryRunOutput = dryRun.stdout ?? ""
 
     #expect(dryRunData?["operation"] as? String == "notes.links.update-paragraph")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-3")
     #expect(summary?["link"] as? String == "link-6")
     #expect(summary?["target"] as? String == "note-3")
@@ -13612,7 +13613,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.links.update")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["link"] as? String == "link-3")
     #expect(summary?["requested_link"] as? String == "link-3")
@@ -13752,7 +13753,7 @@ struct NotesCommandTests {
     let dryRunOutput = dryRun.stdout ?? ""
 
     #expect(dryRunData?["operation"] as? String == "notes.links.update-app")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-app")
     #expect(summary?["link"] as? String == "link-app-1")
     #expect(summary?["requested_link"] as? String == "link-app-1")
@@ -13923,7 +13924,7 @@ struct NotesCommandTests {
     let dryRunOutput = dryRun.stdout ?? ""
 
     #expect(dryRunData?["operation"] as? String == "notes.links.update-file")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["link"] as? String == "link-4")
     #expect(summary?["requested_link"] as? String == "link-4")
@@ -14126,7 +14127,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.links.remove")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["link"] as? String == "link-3")
     #expect(summary?["requested_link"] as? String == "link-3")
@@ -14214,7 +14215,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.links.remove-app")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-app")
     #expect(summary?["link"] as? String == "link-app-1")
     #expect(summary?["requested_link"] as? String == "link-app-1")
@@ -14312,7 +14313,7 @@ struct NotesCommandTests {
     let dryRunOutput = dryRun.stdout ?? ""
 
     #expect(dryRunData?["operation"] as? String == "notes.links.remove-file")
-    #expect(requirements?["allowFlags"] as? [String] == [])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["id"] as? String == "note-2")
     #expect(summary?["link"] as? String == "link-4")
     #expect(summary?["requested_link"] as? String == "link-4")
@@ -14696,7 +14697,7 @@ struct NotesCommandTests {
     #expect(dryRunData?["operation"] as? String == "notes.tags.delete")
     #expect(summary?["tag_standardized_content"] as? String == "urgent")
     #expect(summary?["affected_note_count"] as? String == "1")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-destructive-selection"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-destructive-selection"])
     #expect(risks?.first?["category"] as? String == "destructiveSelection")
     #expect(implementation.tagMutations.isEmpty)
 
@@ -14762,7 +14763,7 @@ struct NotesCommandTests {
     #expect(summary?["affected_note_count"] as? String == "2")
     #expect(summary?["per_tag_affected_note_counts"] as? String == "1,1")
     #expect(summary?["tag_set_sha256"] as? String != nil)
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-destructive-selection"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-destructive-selection"])
     #expect(risks?.first?["category"] as? String == "destructiveSelection")
     #expect(dryRun.stdout?.contains("Urgent") == false)
     #expect(dryRun.stdout?.contains("Review") == false)
@@ -16194,7 +16195,7 @@ struct NotesCommandTests {
     #expect(summary?["printer"] as? String == "Office")
     #expect(summary?["pdf_sha256"] != nil)
     #expect(summary?["body"] == nil)
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-external-dispatch"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-external-dispatch"])
     #expect(dispatcher.submissions.isEmpty)
 
     let missingAllowOptions = try CLIOptionsFixture.parse([
@@ -16650,7 +16651,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.restore-all")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-destructive-selection"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-destructive-selection"])
     #expect(summary?["restorable_note_count"] as? String == "2")
     #expect(summary?["restorable_note_ids_sha256"] != nil)
     #expect(summary?["to_folder"] as? String == "Archive")
@@ -16896,7 +16897,7 @@ struct NotesCommandTests {
     let requirements = dryRunData?["requirements"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.purge")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-destructive-selection"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-destructive-selection"])
     #expect(implementation.purgedIDs.isEmpty)
     #expect(try implementation.readNote(id: "note-deleted") == nil)
     #expect(try implementation.readRestorableNote(id: "note-deleted") != nil)
@@ -16958,7 +16959,7 @@ struct NotesCommandTests {
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.empty-trash")
-    #expect(requirements?["allowFlags"] as? [String] == ["--allow-destructive-selection"])
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-destructive-selection"])
     #expect(summary?["restorable_note_count"] as? String == "2")
     #expect(summary?["restorable_note_ids_sha256"] != nil)
     #expect(implementation.purgedIDs.isEmpty)
@@ -17156,7 +17157,7 @@ struct NotesCommandTests {
       let dryRunData = dryRunObject["data"] as? [String: Any]
       let requirements = dryRunData?["requirements"] as? [String: Any]
       #expect(dryRunData?["operation"] as? String == "notes.batch.delete")
-      #expect(requirements?["allowFlags"] as? [String] == ["--allow-destructive-selection"])
+      #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-destructive-selection"])
       #expect(implementation.deletedIDs.isEmpty)
 
       do {

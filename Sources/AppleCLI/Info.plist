@@ -10,6 +10,8 @@
   <string>Apple CLI</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
+  <key>NSContactsUsageDescription</key>
+  <string>apple looks up contacts for Contacts, FaceTime and Reminders and can edit contacts you select.</string>
   <key>NSCalendarsFullAccessUsageDescription</key>
   <string>apple reads and manages calendar events you select, and verifies requested changes.</string>
   <key>NSCalendarsUsageDescription</key>
