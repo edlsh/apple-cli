@@ -40,8 +40,9 @@ apple calendar calendars update --id CALENDAR_ID --color '#4A90E2' --dry-run --j
 apple calendar calendars delete --id CALENDAR_ID --dry-run --json
 ```
 
-Remove `--dry-run` to execute. Update requires a title, color, or both; an
-unchanged request returns `changed: false`. Colors use `#RRGGBB` or `#RRGGBBAA`
+After reviewing a preview, replace `--dry-run` with `--allow-write` to execute.
+Update requires a title, a color, or both. An unchanged request returns
+`changed: false`. Colors use `#RRGGBB` or `#RRGGBBAA`
 and read back as `#RRGGBBAA`. A calendar's source cannot be changed through an
 update. Deletion removes the calendar and its contents. Account providers may
 restrict creation or deletion, and immutable calendars cannot be renamed,

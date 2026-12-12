@@ -16,8 +16,9 @@ apple reminders lists --help
 apple reminders update --help
 ```
 
-Use `--json` for scripts, agents, and automation. Use `--dry-run` to preview a
-mutation before side effects.
+Use `--json` for scripts, agents, and automation. Preview a mutation with
+`--dry-run`. Execution requires `--allow-write` on each command, plus any
+target-specific flags.
 
 ## Read Lists And Reminders
 
@@ -252,9 +253,9 @@ formatting preserves the text and other reminder fields. Empty notes cannot be
 formatted. Repeat requests that already match return `changed: false`.
 
 Create/update `--notes` supplies a plain-text replacement. Use the formatting
-commands when changing only appearance. Preview with `--dry-run`, then omit it
-to apply the same request. If a save reports unconfirmed verification, inspect
-notes before retrying.
+commands when changing only appearance. Preview with `--dry-run`, then replace
+it with `--allow-write` to apply the same request. If a save reports unconfirmed
+verification, inspect notes before retrying.
 
 ## Tags, Sections, Subtasks, Attachments, And Assignments
 
@@ -299,9 +300,9 @@ apple reminders attachments list --id REMINDER_ID --json
 apple reminders attachments export --id REMINDER_ID --attachment ATTACHMENT_ID \
   --output ./sample.txt --dry-run --json
 apple reminders attachments export --id REMINDER_ID --attachment ATTACHMENT_ID \
-  --output ./sample.txt --allow-artifact-action --json
+  --output ./sample.txt --allow-write --allow-artifact-action --json
 apple reminders attachments export --id REMINDER_ID --all \
-  --output ./reminder-files --allow-artifact-action --json
+  --output ./reminder-files --allow-write --allow-artifact-action --json
 shasum -a 512 ./sample.txt
 ```
 
@@ -410,16 +411,16 @@ Use `--dry-run` to preview the exact action:
 apple reminders complete --id REMINDER_ID --dry-run --json
 ```
 
-Then run the intended mutation without `--dry-run`:
+After checking the selected ID, authorize the change on this invocation.
 
 ```bash
-apple reminders complete --id REMINDER_ID --json
+apple reminders complete --id REMINDER_ID --allow-write --json
 ```
 
 To preserve historical archive state, pass an explicit completion timestamp:
 
 ```bash
-apple reminders complete --id REMINDER_ID --completed-at 2021-01-02T03:04:05Z --json
+apple reminders complete --id REMINDER_ID --completed-at 2021-01-02T03:04:05Z --allow-write --json
 ```
 
 For destructive selection, artifact actions, external dispatch, persistent

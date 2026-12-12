@@ -20,9 +20,9 @@ Cleanup clears the owned board, checks empty state and requests its global
 release. General-pasteboard content is not read or written by this workflow.
 
 ClipboardCLI owns payload validation, byte/item bounds, native failure
-handling and mutation verification. MCP discovers its typed command tree
-through CLI help. Keep tests that inspect production behavior in the owning
-suite; avoid separate implementations of native conversion rules in fakes.
+handling and mutation verification. MCP exposes only `apple_clipboard_types`
+and `apple_clipboard_read`. Test production behavior in the owning suite and
+avoid separate implementations of native conversion rules in fakes.
 
 Raw representations are obtained as complete AppKit Data values before the
 byte cap is checked. Retain checks after provider calls: promised data can

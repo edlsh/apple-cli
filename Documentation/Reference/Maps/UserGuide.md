@@ -64,7 +64,7 @@ Create a custom collection, previewing the request first:
 ```bash
 apple maps collections create --title "Weekend" --description "Places to visit" \
   --dry-run --json
-apple maps collections create --title "Weekend" --description "Places to visit" --json
+apple maps collections create --title "Weekend" --description "Places to visit" --allow-write --json
 ```
 
 Use the returned `collection.id` in later commands. To reuse the preview's
@@ -77,9 +77,9 @@ Update only the fields you supply, or delete the selected custom collection:
 
 ```bash
 apple maps collections update --id 'maps-collection:<returned-uuid>' \
-  --title "Weekend plans" --position 2 --json
+  --title "Weekend plans" --position 2 --allow-write --json
 apple maps collections update --id 'maps-collection:<returned-uuid>' \
-  --clear-description --json
+  --clear-description --allow-write --json
 apple maps collections delete --id 'maps-collection:<returned-uuid>' --dry-run --json
 ```
 
@@ -92,9 +92,9 @@ collection's member list:
 
 ```bash
 apple maps collections places add --id 'maps-collection:<collection-uuid>' \
-  --item 'maps-collection-item:<member-uuid>' --json
+  --item 'maps-collection-item:<member-uuid>' --allow-write --json
 apple maps collections places remove --id 'maps-collection:<collection-uuid>' \
-  --item 'maps-collection-item:<member-uuid>' --json
+  --item 'maps-collection-item:<member-uuid>' --allow-write --json
 ```
 
 These commands change a link; they do not create a place from a search result or
@@ -107,9 +107,9 @@ a native `--place maps-item:` ID or explicit latitude and longitude, with option
 custom name, note and recoverable `--item` UUID. Native end-to-end validation of
 this command is pending; it is not part of the verified saved-place workflows.
 
-Collection mutation commands accept `--dry-run`; update, delete and member previews
-read the selected records without saving. Remove `--dry-run` to execute an explicit
-request. Unchanged updates and repeated add/remove requests return `changed: false`.
+Use `--dry-run` to preview a collection change without saving. Replace it with
+`--allow-write` to execute the approved request. Unchanged updates and repeated
+add/remove requests return `changed: false`.
 Writes refuse stale selected records or relationship scopes exceeding 10,000
 results. If an error reports `mutation_outcome: unverified`, read the selected
 collection and member list before retrying: the native write may have occurred.
@@ -157,7 +157,7 @@ Opening Maps uses a `maps:` URL from a place result or directions preview:
 
 ```bash
 apple maps open --url 'maps:?q=Cupertino' --dry-run --json
-apple maps open --url 'maps:?q=Cupertino' --allow-external-dispatch --json
+apple maps open --url 'maps:?q=Cupertino' --allow-write --allow-external-dispatch --json
 ```
 
 `submitted` reports the application's dispatch result. The detailed capability

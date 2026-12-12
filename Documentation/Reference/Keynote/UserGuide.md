@@ -27,7 +27,7 @@ Export a native PDF, including skipped slides with one page per slide:
 
 ```bash
 apple keynote presentations export --path Deck.key --to Deck.pdf --format pdf --dry-run --json
-apple keynote presentations export --path Deck.key --to Deck.pdf --format pdf --allow-artifact-action --json
+apple keynote presentations export --path Deck.key --to Deck.pdf --format pdf --allow-write --allow-artifact-action --json
 ```
 
 A dry run validates paths and formats without rendering. Execution requires
@@ -42,7 +42,7 @@ Inspect or copy available cache images independently:
 ```bash
 apple keynote previews list --path Deck.key --json
 apple keynote previews export --path Deck.key --to DeckPreviews --format images --dry-run --json
-apple keynote previews export --path Deck.key --to DeckPreviews --format images --allow-artifact-action --json
+apple keynote previews export --path Deck.key --to DeckPreviews --format images --allow-write --allow-artifact-action --json
 ```
 
 Preview order describes cache files. Missing previews do not imply an empty
@@ -51,6 +51,6 @@ from single-file presentations. `presentations export --format preview-pdf`
 copies the cached PDF, `thumbnail` copies the cached JPEG, and `package` copies
 a package presentation. Cached artifacts may be absent or stale.
 
-Open actions require `--allow-external-dispatch`; exports require
-`--allow-artifact-action`. The capability boundary lives in
+Alongside `--allow-write`, opening requires `--allow-external-dispatch` and
+exporting requires `--allow-artifact-action`. The capability boundary lives in
 `../../Architecture/Keynote/CapabilityList.md`.

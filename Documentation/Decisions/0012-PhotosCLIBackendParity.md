@@ -63,9 +63,10 @@ Click UX, raw SQL passthrough, or runtime/product helper commands.
 Swift eval hooks replace user-code hook semantics through a JSON wire:
 the CLI sends `PhotoHookInput` JSON on stdin and expects `PhotoHookOutput` JSON
 on stdout. Template, query, and post hooks are `strong-gate`. Shell
-post-command behavior is also `strong-gate`. MCP may expose these only through
-the canonical CLI surface and cannot bypass allow flags, selector
-binding, source/command hashes, timeout, or output caps.
+post-command behavior is also `strong-gate`. The fork keeps hooks and
+post-commands outside MCP. The CLI requires `--allow-write` in addition to the
+target's risk flags and preserves selector binding, source/command hashes,
+timeouts and output caps.
 
 Architecture current truth is updated only after `PhotosCLI` source
 implementation, tests, executable contract validation, MCP projection, README

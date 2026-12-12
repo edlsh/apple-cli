@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted.
+Accepted upstream. The [fork's safety policy](../Reference/SafetyGates.md)
+requires `--allow-write` for every mutation and external action. MCP is
+read-only.
 
 ## Context
 

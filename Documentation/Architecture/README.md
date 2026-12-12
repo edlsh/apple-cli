@@ -24,8 +24,6 @@ Current target-owned architecture documents:
 - [Calendar](Calendar/Architecture.md)
 - [Reminders](Reminders/Architecture.md)
 - [Contacts](Contacts/Architecture.md)
-- [Mail](Mail/Architecture.md)
-- [Messages](Messages/Architecture.md)
 - [Maps](Maps/Architecture.md)
 - [Finder](Finder/Architecture.md)
 - [Numbers](Numbers/Architecture.md)
@@ -37,8 +35,6 @@ Current target-owned architecture documents:
 - [Print](Print/Architecture.md)
 - [Clipboard](Clipboard/Architecture.md)
 - [Notifications](Notifications/Architecture.md)
-- [Intelligence](Intelligence/Architecture.md)
-- [TCC](TCC/Architecture.md)
 
 Decision records explain why constraints were adopted, but current truth
 belongs in this directory and the target-owned architecture directories.

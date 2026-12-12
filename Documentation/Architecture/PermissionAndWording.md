@@ -21,9 +21,6 @@ Each target owns the permission semantics for its backend:
 - `notifications` owns its application identity, native per-app settings and
   explicit authorization request. Submission results do not establish system
   presentation or global notification state.
-- `tcc` owns TCC service catalog lookup, current-process identity diagnostics,
-  read-only TCC database inspection, official reset, explicit public
-  preflight/request helpers, and gated private database/framework diagnostics.
 
 Shared code may provide contract mechanics and common wording helpers. It must
 not hide target-specific permission state machines behind a generic permission
@@ -33,21 +30,15 @@ abstraction.
 
 Keep the request policy small:
 
-- Diagnostic commands such as `doctor`, `access preflight`, and database info
-  do not prompt. They report state and recovery guidance.
-- Commands that are about to perform a protected operation may request access
-  when a public request API exists and current status is `.notDetermined`.
-- Explicit request commands, such as `tcc access request`, must be named as
-  request flows and gated with precise `--allow-*` flags.
+- A target's `doctor` reports state and recovery guidance without prompting.
+- Commands that need to read protected data may trigger a macOS permission
+  prompt, even on a read or preview.
+- An explicit permission request such as `notifications permissions request`
+  requires `--allow-write` and `--allow-persistent-action` to execute.
 - Denied, restricted, Full Disk Access, and Automation recovery paths must not
   pretend the CLI can grant access. They return guidance for the actual process
   identity that needs approval.
-- Private TCC writes remain diagnostics only and must not become normal
-  onboarding or silent grants.
-
-Before the EventKit and Contacts request fixes, framework-backed commands mostly
-checked authorization status and returned `permission_denied` for
-`.notDetermined`; they did not consistently call the public request APIs.
+- The CLI cannot modify the system privacy database or reset permissions.
 
 ## Prompt And Request Rules
 
@@ -61,48 +52,33 @@ Commands that exist only to inspect state, including `doctor`, must report
 not surprise a user or agent by opening a system prompt.
 
 A command whose purpose is to request permission must be explicit,
-JSON-reportable, and clear about whether it opens system UI. TCC prompts and
-resets use explicit `--allow-*` flags because they affect process or system
-privacy state outside ordinary command execution.
+JSON-reportable, and clear about whether it opens system UI.
 
 If permission was already denied or restricted, do not keep re-requesting in a
 loop. Return a structured permission error with recovery guidance. Use System
 Settings guidance only as a recovery path; deep links are best-effort and must
 not be treated as a stable granting API.
 
-Private TCC database or framework writes are recovery diagnostics only. They
-require target-local allow flags and `DryRun` payload shape where the selected row or
-schema can drift. They must not silently grant permissions, bypass system UI, or
-replace target-local permission handling in app/domain targets.
-
-Current explicit request coverage is limited to EventKit, Contacts.framework,
-FaceTime's Contacts-backed preparation, and supported `tcc access request`
-routes. Everything else should stay diagnostic until a target-local public
-request path is proven and implemented.
-
 ## Wording Boundary
 
 Machine semantics are owned by stable structured fields, not by human text:
 
-- `error.code` owns the broad CLI error class and exit behavior;
-- target-local failure enums, such as `IntelligenceFailure`, own stable
-  target-specific failure reasons in `details.failure`;
-- typed `details` fields own recovery inputs such as `required_flag`,
-  `operation`, `path`, `state`, `sip`, or process identity;
-- clients, MCP adapters, and agents must branch on structured fields, not on
-  `message`.
+- `error.code` identifies the broad CLI error class and exit behavior.
+- Target-local failure enums identify stable reasons in `details.failure`.
+- Typed `details` fields identify recovery inputs such as `required_flag`,
+  `operation`, `path`, `state`, or process identity.
+- Clients, MCP adapters, and agents must branch on structured fields and
+  reserve `message` for display.
 
 Reader-facing wording belongs in Swift wording helpers when it explains:
 
 - permission grants, denials, not-requested states, or unknown status;
-- Full Disk Access, Automation, TCC identity, TCC database readability, or
+- Full Disk Access, Automation, process identity, or
   System Settings recovery;
 - `--allow-*` requirements, DryRun gates, or refused unsafe permission
   mutations;
 - `doctor` diagnostics that a user or assistant is expected to surface.
 
-Target-specific wording wrappers own target-specific vocabulary, such as
-`TCCWording` in `TCCCLI` or `IntelligenceWording` in `IntelligenceCLI`.
 Cross-target framework wording belongs in `Utility`, such as
 `CLIPermissionWording`. This keeps wording consistent without moving backend
 decisions out of target modules.
@@ -119,8 +95,7 @@ Do not move these into wording helpers or string catalogs by default:
 - low-level subprocess, SQLite, framework, or internal debug errors unless they
   become user recovery guidance;
 - dynamic stdout fragments such as a `DryRun` payload label or execution prose;
-- catalog labels whose stability matters more than prose style, such as raw TCC
-  service names.
+- catalog labels whose stability matters more than prose style, such as raw service names.
 
 JSON `error.message` and doctor `message` fields are reader-facing and may use
 Swift wording helpers. Clients must still branch on codes and structured
@@ -155,4 +130,3 @@ but their logic must use the CLI envelope:
 - [CLI Contract Is Canonical](../Decisions/0002-CliContractIsCanonical.md)
 - [DryRun And Risk Flag Safety Model](../Decisions/0015-DryRunAndRiskFlagSafetyModel.md)
 - [Options Safety Naming And Risk Flags](../Decisions/0013-OptionsSafetyNamingAndRiskFlags.md)
-- [TCC Target Surface And Safety Gates](../Decisions/0014-TccTargetSurfaceAndSafetyGates.md)

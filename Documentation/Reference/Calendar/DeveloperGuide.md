@@ -28,8 +28,8 @@ record. `isImmutable` governs calendar attributes and deletion independently of
 attribute-permission evidence prevents collection mutations.
 
 Collection command arguments use typed required IDs/source/title declarations.
-The MCP catalog derives those requirements from the same CLI help. Tests reuse
-the EventKit command suite for source identity/filtering/truncation, collection
+MCP exposes a fixed subset of calendar reads. Tests reuse the EventKit
+command suite for source identity/filtering/truncation, collection
 lifecycle/no-op behavior, and the distinction between attribute and event
 permissions. Provider persistence and recurrence behavior need controlled native
 validation in addition to these command tests.

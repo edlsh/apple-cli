@@ -10,7 +10,8 @@ apple finder items metadata --path Package.swift --json
 apple finder items search --path . --query README --json
 ```
 
-File actions and mutations use the DryRun safety flow:
+Preview file actions with `--dry-run`. Execution requires `--allow-write` and
+the command-specific flags listed in `requirements.allowFlags`.
 
 ```bash
 apple finder items reveal --path Package.swift --dry-run --json

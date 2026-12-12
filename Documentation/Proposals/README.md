@@ -24,7 +24,3 @@ decision in `../Decisions/`.
 ## Active Proposals
 
 - [Proposed Capability Table](ProposedCapabilityTable.md)
-
-TCC target behavior now lives in
-[`../Decisions/0014-TccTargetSurfaceAndSafetyGates.md`](../Decisions/0014-TccTargetSurfaceAndSafetyGates.md)
-and the current architecture/reference docs.

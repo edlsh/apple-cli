@@ -25,8 +25,6 @@ repository reference, and keep current architecture rules in
 - [Calendar](Calendar/README.md)
 - [Reminders](Reminders/README.md)
 - [Contacts](Contacts/README.md)
-- [Mail](Mail/README.md)
-- [Messages](Messages/README.md)
 - [Maps](Maps/README.md)
 - [Finder](Finder/README.md)
 - [Numbers](Numbers/README.md)
@@ -38,8 +36,6 @@ repository reference, and keep current architecture rules in
 - [Print](Print/README.md)
 - [Clipboard](Clipboard/README.md)
 - [Notifications](Notifications/README.md)
-- [Intelligence](Intelligence/README.md)
-- [TCC](TCC/README.md)
 
 Target-specific reference directories live under
 `Documentation/Reference/<Target>/`. Target-specific architecture truth belongs

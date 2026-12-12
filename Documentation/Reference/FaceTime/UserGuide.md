@@ -6,13 +6,14 @@ Common reads and previews:
 
 ```bash
 apple facetime contacts resolve --query Ada --json
-apple facetime calls prepare --to +15555550100 --json
+apple facetime calls prepare --handle +15555550100 --json
 ```
 
-Starting a call uses the DryRun safety flow:
+Preview a call with `--dry-run`. Starting it requires `--allow-write` and
+`--allow-external-dispatch`.
 
 ```bash
-apple facetime calls start --to +15555550100 --dry-run --json
+apple facetime calls start --handle +15555550100 --dry-run --json
 ```
 
 The detailed capability boundary lives in

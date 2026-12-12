@@ -6,9 +6,8 @@
 target-first command line suite for local Apple app, Apple domain, and accepted
 system domain data and workflows.
 
-Its canonical GitHub repository identity is `computer-mcp/apple-cli`.
-The organization owns the product namespace; this identity does not change
-target ownership or the CLI/MCP boundary.
+This source-only fork lives at [edlsh/apple-cli](https://github.com/edlsh/apple-cli).
+Its upstream is [computer-mcp/apple-cli](https://github.com/computer-mcp/apple-cli).
 
 The canonical executable product is `apple`. Its command contract is:
 
@@ -16,11 +15,12 @@ The canonical executable product is `apple`. Its command contract is:
 apple <target> <resource?> <action> [options]
 ```
 
-The optional adapter executable is `apple-cli-mcp`. It is an adapter over the
-canonical CLI contract and does not own behavior.
+The optional `apple-cli-mcp` adapter exposes individual read-only tools for a
+subset of commands. Only the CLI can authorize a write, using `--allow-write`
+on that invocation in addition to any target-specific flags.
 
 The `apple` executable embeds the application identity
-`io.github.computer-mcp.apple-cli`. Notifications uses that identity for its per-app
+`io.github.edlsh.apple-cli`. Notifications uses that identity for its per-app
 native authorization and request namespace.
 
 ## Target Catalog
@@ -31,8 +31,6 @@ The accepted target catalog is:
 - `calendar`
 - `reminders`
 - `contacts`
-- `mail`
-- `messages`
 - `maps`
 - `finder`
 - `numbers`
@@ -44,8 +42,6 @@ The accepted target catalog is:
 - `print`
 - `clipboard`
 - `notifications`
-- `intelligence`
-- `tcc`
 
 Each target owns its local command surface, backend boundary, diagnostics,
 permission handling, identity rules, and mutation or external-action safety
@@ -93,12 +89,6 @@ Implemented target capabilities:
 - `contacts`: Contacts.framework search/read/duplicate/group-list/member-read,
   vCard export/import, contact create/update/delete, explicit-ID bulk delete,
   query-bound delete, and group membership mutation paths.
-- `mail`: Mail.app accounts/mailboxes/list/unread/search/read metadata,
-  bounded body search, explicit body preview, reply/forward preview, and
-  safety-gated draft/reply-draft/forward-draft/send/move/archive/delete.
-- `messages`: read-only local Messages database conversations/messages
-  list/search/read plus safety-gated iMessage send, existing-chat
-  conversation send, and explicit-recipient send-many.
 - `maps`: native MapKit address/POI search and place detail, driving/walking/cycling
   routes, transit-capable ETA, MapsSync saved favorite reads, collection lifecycle
   and existing member links, directions link previews
@@ -133,21 +123,6 @@ Implemented target capabilities:
 - `notifications`: local notification preview, settings, explicit authorization,
   callback-confirmed submission and scoped pending/delivered management for this
   tool, with DryRun previews for authorization, send and exact-ID removal.
-- `intelligence`: Apple Intelligence workflows, currently implemented as a
-  Swift-owned local-cache path. The current backend uses macOS eligibility
-  cache files and `eligibilityd`. It includes
-  support/doctor/verify,
-  risk-flag-gated answer/comprehensive plist enablement, optional eligibility
-  country cache rewrite, `reset-cache` with optional kickstart, rollback,
-  unlock, one-shot `lldb` recompute, optional LaunchDaemon service
-  install/uninstall. Runtime `curl`, third-party script execution, silent debug
-  attach, default persistence, unpinned external artifact execution, and
-  beta-only system spoofing experiments are rejected.
-- `tcc`: TCC service catalog, current-process identity diagnostics, read-only
-  user/system database inspection, target-assisted doctor mapping, official
-  `tccutil reset`, public framework preflight/request helpers, and `DryRun`-
-  plus-risk-flag-gated private database/framework write diagnostics. Silent
-  permission grants and broad private TCC mutation are rejected.
 
 ## Constraints
 
@@ -191,8 +166,6 @@ Explicit non-goals:
 
 ## Risks / Known Gaps
 
-- Messages generic chat automation, new group creation, and oversized
-  conversation sends stay gated pending focused recipient identity policy.
 - Deep iWork content extraction, app-native export beyond implemented package
   copy-out/QuickLook-backed paths, and broader writes need target-local
   validation before support.
@@ -208,4 +181,3 @@ Explicit non-goals:
 - [0015: DryRun And Risk Flag Safety Model](../Decisions/0015-DryRunAndRiskFlagSafetyModel.md)
 - [0007: Unified Apple Command Tree and Official Swift Mechanics](../Decisions/0007-UnifiedAppleCommandTreeAndOfficialSwiftMechanics.md)
 - [0013: Options Safety Naming And Risk Flags](../Decisions/0013-OptionsSafetyNamingAndRiskFlags.md)
-- [0014: TCC Target Surface And Safety Gates](../Decisions/0014-TccTargetSurfaceAndSafetyGates.md)

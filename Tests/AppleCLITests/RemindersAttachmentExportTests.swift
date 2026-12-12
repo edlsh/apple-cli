@@ -1,7 +1,6 @@
 import AppleMCPAdapter
 import CryptoKit
 import Foundation
-import MCP
 import Testing
 import Utility
 
@@ -259,40 +258,18 @@ struct RemindersAttachmentExportTests {
         == ["Library"])
   }
 
-  @Test func cliAndMCPDiscoverAttachmentLeavesAndShareTheWriteGate() async throws {
+  @Test func attachmentExportIsCLIOnly() {
     let help = RemindersTarget.Attachments.helpMessage()
     for name in ["add", "remove", "list", "export"] { #expect(help.contains(name)) }
-    #expect(RemindersTarget.Read.helpMessage().contains("--id"))
-    let executable =
-      ProcessInfo.processInfo.environment["APPLE_CLI_BIN"]
-      ?? FileManager.default.currentDirectoryPath + "/.build/debug/apple"
-    let dir = URL(fileURLWithPath: executable).deletingLastPathComponent()
-    let adapter = AppleMCPAdapter(runner: CLIProcessRunner(binDirectory: dir))
-    let result = try await adapter.callTool(
-      name: "apple_cli_help",
-      arguments: [
-        "target": .string("reminders"),
-        "arguments": .array(["attachments", "export"].map(Value.string)),
-      ])
-    let helpResult = try #require(result.structuredContent?.objectValue)
-    #expect(result.isError == false)
-    let text = try #require(helpResult["stdout"]?.stringValue)
+    let export = RemindersTarget.Attachments.Export.helpMessage()
     for option in [
       "--id", "--attachment", "--all", "--output", "--dry-run", "--allow-artifact-action",
     ] {
-      #expect(text.contains(option))
+      #expect(export.contains(option))
     }
-    let call = try await adapter.callTool(
-      name: "apple_cli_run",
-      arguments: [
-        "target": .string("reminders"),
-        "arguments": .array(
-          ["attachments", "export", "--id", "meeting", "--all", "--output", "export"].map(
-            Value.string)),
-      ])
-    let callResult = try #require(call.structuredContent?.objectValue)
-    #expect(callResult["exitCode"]?.intValue == Int(CLIErrorCode.unsafeMutationRefused.exitCode))
-    #expect(callResult["stdout"]?.stringValue?.contains("unsafe_mutation_refused") == true)
+    let tools = AppleMCPAdapter().tools().map(\.name)
+    #expect(tools.filter { $0.hasPrefix("apple_reminders_attachments_") }
+      == ["apple_reminders_attachments_list"])
   }
 
   @Test func existingReadAddAndRemoveKeepTheirAttachmentContracts() throws {

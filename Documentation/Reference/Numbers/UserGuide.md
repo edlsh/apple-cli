@@ -19,7 +19,7 @@ apple numbers tables set-cell --path Budget.numbers --sheet Sheet1 --table Table
 
 Cell writes set literal text. Close the source document in Numbers before
 executing a write so that the command owns opening, saving, and closing it.
-Execution requires `--allow-persistent-action`.
+Execution requires `--allow-write` and `--allow-persistent-action`.
 
 Equal displayed text does not skip a write when the actual value is numeric,
 a date, a boolean, or a formula. A write includes `verified: true` after saved

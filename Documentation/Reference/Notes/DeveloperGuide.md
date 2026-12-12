@@ -10,6 +10,8 @@ read/search, lifecycle, links, body, attachments, state, security, settings and
 import/export. `NotesCommandWorkflowAudits.swift` owns the three Notes-wide
 guide/workflow/shortcut audits; domain audits stay with their domain.
 
+The CLI requires `--allow-write` on each real mutation, including optional
+file outputs. Apply the target's risk checks in addition to that requirement.
 Keep validation, identity/state resolution, dry-run or execution, and verifier
 readback in their established order. Unknown execution paths return `nil`
 without backend access. Cross-file helpers remain internal; same-file helpers
@@ -165,10 +167,10 @@ External account lifecycle commands are delegated boundary commands, not Notes
 data mutations:
 
 ```bash
-swift run apple notes accounts add --provider PROVIDER --json
-swift run apple notes accounts remove --account ACCOUNT_ID --json
-swift run apple notes accounts enable --account ACCOUNT_ID --json
-swift run apple notes accounts disable --account ACCOUNT_ID --json
+swift run apple notes accounts add --provider PROVIDER --dry-run --json
+swift run apple notes accounts remove --account ACCOUNT_ID --dry-run --json
+swift run apple notes accounts enable --account ACCOUNT_ID --dry-run --json
+swift run apple notes accounts disable --account ACCOUNT_ID --dry-run --json
 ```
 
 These commands account for the Apple Notes add/remove/enable/disable account
@@ -633,7 +635,7 @@ wrappers over the same private single-note lifecycle writers:
 ```bash
   swift run apple notes batch pin --ids NOTE_ID,NOTE_ID --dry-run --json
   swift run apple notes batch move --ids NOTE_ID,NOTE_ID --folder FOLDER_ID --dry-run --json
-  swift run apple notes batch delete --ids NOTE_ID,NOTE_ID --allow-destructive-selection --json
+  swift run apple notes batch delete --ids NOTE_ID,NOTE_ID --allow-write --allow-destructive-selection --json
 ```
 
 `--ids` must contain at least two unique note IDs. Batch pin/unpin read
@@ -741,7 +743,7 @@ are already discoverable through Notes' purgable-folder request:
 ```bash
   swift run apple notes folders purge --folder FOLDER_ID --dry-run --json
 
-  swift run apple notes folders purge --folder FOLDER_ID --allow-destructive-selection --json
+  swift run apple notes folders purge --folder FOLDER_ID --allow-write --allow-destructive-selection --json
 ```
 
 The command resolves targets only from `ICFolder.purgableFoldersFetchRequest`,
@@ -1210,11 +1212,11 @@ scanned-document, photo/image, or drawing/sketch attachment:
 
 ```bash
 apple notes attachments recognized-text export --id NOTE_ID --attachment ATTACHMENT_ID --family image --output ./recognized.txt --dry-run --json
-apple notes attachments recognized-text export --id NOTE_ID --attachment ATTACHMENT_ID --output ./recognized.txt --allow-artifact-action --json
+apple notes attachments recognized-text export --id NOTE_ID --attachment ATTACHMENT_ID --output ./recognized.txt --allow-write --allow-artifact-action --json
 apple notes attachments recognized-text generate --id NOTE_ID --attachment ATTACHMENT_ID --family scan --output ./recognized.txt --dry-run --json
-apple notes attachments recognized-text generate --id NOTE_ID --attachment ATTACHMENT_ID --output ./recognized.txt --allow-artifact-action --json
+apple notes attachments recognized-text generate --id NOTE_ID --attachment ATTACHMENT_ID --output ./recognized.txt --allow-write --allow-artifact-action --json
 apple notes attachments recognized-text index --id NOTE_ID --attachment ATTACHMENT_ID --family image --dry-run --json
-apple notes attachments recognized-text index --id NOTE_ID --attachment ATTACHMENT_ID --allow-persistent-action --json
+apple notes attachments recognized-text index --id NOTE_ID --attachment ATTACHMENT_ID --allow-write --allow-persistent-action --json
 ```
 
 Artifact commands must validate `--id`, `--attachment`, and `.txt` `--output`;
@@ -1435,13 +1437,13 @@ metadata hash readback and must not print scan images, PDF text, attachment
 bytes, crop geometry, local media paths, or raw private objects:
 
 ```bash
-apple notes attachments scan crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.10,0.12 --top-right 0.91,0.10 --bottom-right 0.88,0.93 --bottom-left 0.08,0.90 --json
+apple notes attachments scan crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.10,0.12 --top-right 0.91,0.10 --bottom-right 0.88,0.93 --bottom-left 0.08,0.90 --allow-write --json
 apple notes attachments scan crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.05,0.05 --top-right 0.95,0.05 --bottom-right 0.95,0.95 --bottom-left 0.05,0.95 --dry-run --json
-apple notes attachments scan rotate --id NOTE_ID --attachment ATTACHMENT_ID --by 90 --json
+apple notes attachments scan rotate --id NOTE_ID --attachment ATTACHMENT_ID --by 90 --allow-write --json
 apple notes attachments scan rotate --id NOTE_ID --attachment ATTACHMENT_ID --direction right --dry-run --json
-apple notes attachments scan filter --id NOTE_ID --attachment ATTACHMENT_ID --style grayscale --json
+apple notes attachments scan filter --id NOTE_ID --attachment ATTACHMENT_ID --style grayscale --allow-write --json
 apple notes attachments scan filter --id NOTE_ID --attachment ATTACHMENT_ID --style photo --dry-run --json
-apple notes attachments scan page move --id NOTE_ID --attachment ATTACHMENT_ID --from 1 --to 3 --json
+apple notes attachments scan page move --id NOTE_ID --attachment ATTACHMENT_ID --from 1 --to 3 --allow-write --json
 apple notes attachments scan page delete --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 2 --dry-run --json
 ```
 
@@ -1456,9 +1458,9 @@ attachment bytes, local media paths, or raw private objects:
 
 ```bash
 apple notes attachments pdf crop --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 1 --top-left 0.10,0.10 --top-right 0.90,0.10 --bottom-right 0.90,0.85 --bottom-left 0.10,0.85 --dry-run --json
-apple notes attachments pdf page rotate --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 1 --direction right --json
+apple notes attachments pdf page rotate --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 1 --direction right --allow-write --json
 apple notes attachments pdf page move --id NOTE_ID --attachment ATTACHMENT_ID --from 1 --to 3 --dry-run --json
-apple notes attachments pdf page delete --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 2 --json
+apple notes attachments pdf page delete --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 2 --allow-write --json
 ```
 
 Embedded PDF text search, ordinary PDF crop/rotate/move/delete, selected
@@ -1473,7 +1475,7 @@ and SHA-256 evidence only:
 
 ```bash
 apple notes attachments image description get --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments image description set --id NOTE_ID --attachment ATTACHMENT_ID --description DESCRIPTION --json
+apple notes attachments image description set --id NOTE_ID --attachment ATTACHMENT_ID --description DESCRIPTION --allow-write --json
 ```
 
 Direct image crop/rotate is supported separately from Markup model editing. The
@@ -1486,8 +1488,8 @@ attachment metadata, and note readback without printing image pixels, crop
 geometry, attachment bytes, local media paths, or raw private objects:
 
 ```bash
-apple notes attachments image crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.10,0.10 --top-right 0.90,0.10 --bottom-right 0.90,0.90 --bottom-left 0.10,0.90 --json
-apple notes attachments image rotate --id NOTE_ID --attachment ATTACHMENT_ID --direction right --json
+apple notes attachments image crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.10,0.10 --top-right 0.90,0.10 --bottom-right 0.90,0.90 --bottom-left 0.10,0.90 --allow-write --json
+apple notes attachments image rotate --id NOTE_ID --attachment ATTACHMENT_ID --direction right --allow-write --json
 ```
 
 Remaining PDF, scan, visual-recognition, semantic Markup, and audio
@@ -1498,23 +1500,23 @@ semantic gaps stay gated until
 capability-specific private operation proof is accepted:
 
 ```bash
-apple notes attachments scan capture --id NOTE_ID --json
-apple notes attachments pdf edit --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments markup add-shape --id NOTE_ID --attachment ATTACHMENT_ID --shape SHAPE --json
-apple notes attachments markup add-text --id NOTE_ID --attachment ATTACHMENT_ID --text TEXT --json
-apple notes attachments markup add-signature --id NOTE_ID --attachment ATTACHMENT_ID --signature SIGNATURE --json
-apple notes attachments markup highlight --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments markup sketch --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments markup draw --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments markup shape-style --id NOTE_ID --attachment ATTACHMENT_ID --style STYLE --json
-apple notes attachments markup border-color --id NOTE_ID --attachment ATTACHMENT_ID --color COLOR --json
-apple notes attachments markup fill-color --id NOTE_ID --attachment ATTACHMENT_ID --color COLOR --json
-apple notes attachments markup text-style --id NOTE_ID --attachment ATTACHMENT_ID --style STYLE --json
-apple notes attachments markup annotate --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments audio record --id NOTE_ID --json
-apple notes attachments audio transcribe --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments audio edit --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments audio edit-transcript --id NOTE_ID --attachment ATTACHMENT_ID --json
+apple notes attachments scan capture --id NOTE_ID --dry-run --json
+apple notes attachments pdf edit --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments markup add-shape --id NOTE_ID --attachment ATTACHMENT_ID --shape SHAPE --dry-run --json
+apple notes attachments markup add-text --id NOTE_ID --attachment ATTACHMENT_ID --text TEXT --dry-run --json
+apple notes attachments markup add-signature --id NOTE_ID --attachment ATTACHMENT_ID --signature SIGNATURE --dry-run --json
+apple notes attachments markup highlight --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments markup sketch --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments markup draw --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments markup shape-style --id NOTE_ID --attachment ATTACHMENT_ID --style STYLE --dry-run --json
+apple notes attachments markup border-color --id NOTE_ID --attachment ATTACHMENT_ID --color COLOR --dry-run --json
+apple notes attachments markup fill-color --id NOTE_ID --attachment ATTACHMENT_ID --color COLOR --dry-run --json
+apple notes attachments markup text-style --id NOTE_ID --attachment ATTACHMENT_ID --style STYLE --dry-run --json
+apple notes attachments markup annotate --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments audio record --id NOTE_ID --dry-run --json
+apple notes attachments audio transcribe --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments audio edit --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments audio edit-transcript --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
 ```
 
 Each command validates required selectors, then returns
@@ -2992,61 +2994,61 @@ add/convert/convert-range/set-style/reorder/indent/delete are promoted rich
 body mutation slices:
 
 ```bash
-  swift run apple notes body paragraph style --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --style heading --json
+  swift run apple notes body paragraph style --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --style heading --allow-write --json
 
-  swift run apple notes body paragraph align --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --alignment center --json
+  swift run apple notes body paragraph align --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --alignment center --allow-write --json
 
-  swift run apple notes body paragraph quote --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --state on --json
+  swift run apple notes body paragraph quote --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --state on --allow-write --json
 
-  swift run apple notes body inline format --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --text "Important" --format bold --state on --json
+  swift run apple notes body inline format --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --text "Important" --format bold --state on --allow-write --json
 
-  swift run apple notes body inline color --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --text "Important" --color "#336699" --json
+  swift run apple notes body inline color --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --text "Important" --color "#336699" --allow-write --json
 
-  swift run apple notes body inline highlight --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --text "Important" --color yellow --json
+  swift run apple notes body inline highlight --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --text "Important" --color yellow --allow-write --json
 
-  swift run apple notes body inline font --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --text "Important" --family FONT_FAMILY --size 18 --json
+  swift run apple notes body inline font --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --text "Important" --family FONT_FAMILY --size 18 --allow-write --json
 
-  swift run apple notes body checklist add --id NOTE_ID --text "Review contract" --json
+  swift run apple notes body checklist add --id NOTE_ID --text "Review contract" --allow-write --json
 
-  swift run apple notes body checklist set --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --state checked --json
+  swift run apple notes body checklist set --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --state checked --allow-write --json
 
-  swift run apple notes body checklist set-all --id NOTE_ID --state open --json
+  swift run apple notes body checklist set-all --id NOTE_ID --state open --allow-write --json
 
-  swift run apple notes body checklist sort --id NOTE_ID --json
+  swift run apple notes body checklist sort --id NOTE_ID --allow-write --json
 
-  swift run apple notes body checklist convert --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --state checked --json
+  swift run apple notes body checklist convert --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --state checked --allow-write --json
 
-  swift run apple notes body checklist convert-range --id NOTE_ID --from-ordinal 3 --to-ordinal 5 --state open --json
+  swift run apple notes body checklist convert-range --id NOTE_ID --from-ordinal 3 --to-ordinal 5 --state open --allow-write --json
 
-  swift run apple notes body checklist reorder --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --to-ordinal 1 --json
+  swift run apple notes body checklist reorder --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --to-ordinal 1 --allow-write --json
 
-  swift run apple notes body checklist indent --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --by 1 --json
+  swift run apple notes body checklist indent --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --by 1 --allow-write --json
 
-  swift run apple notes body checklist delete --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --json
+  swift run apple notes body checklist delete --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --allow-write --json
 
-  swift run apple notes body checklist line-break --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --json
+  swift run apple notes body checklist line-break --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --allow-write --json
 
-  swift run apple notes body checklist end --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --json
+  swift run apple notes body checklist end --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --allow-write --json
 
-  swift run apple notes body list add --id NOTE_ID --text "Discuss launch" --style bulleted --json
+  swift run apple notes body list add --id NOTE_ID --text "Discuss launch" --style bulleted --allow-write --json
 
-  swift run apple notes body list convert --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --style numbered --json
+  swift run apple notes body list convert --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --style numbered --allow-write --json
 
-  swift run apple notes body list convert-range --id NOTE_ID --from-ordinal 3 --to-ordinal 5 --style dashed --json
+  swift run apple notes body list convert-range --id NOTE_ID --from-ordinal 3 --to-ordinal 5 --style dashed --allow-write --json
 
-  swift run apple notes body list set-style --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --style dashed --json
+  swift run apple notes body list set-style --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --style dashed --allow-write --json
 
-  swift run apple notes body list reorder --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --to-ordinal 1 --json
+  swift run apple notes body list reorder --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --to-ordinal 1 --allow-write --json
 
-  swift run apple notes body list indent --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --by 1 --json
+  swift run apple notes body list indent --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --by 1 --allow-write --json
 
-  swift run apple notes body list delete --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --json
+  swift run apple notes body list delete --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --allow-write --json
 
-  swift run apple notes body list line-break --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --json
+  swift run apple notes body list line-break --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --allow-write --json
 
-  swift run apple notes body list tab --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --json
+  swift run apple notes body list tab --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --allow-write --json
 
-  swift run apple notes body list end --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --json
+  swift run apple notes body list end --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --allow-write --json
 ```
 
 The writer uses typed `ICNote.appendAttributedString:`, `ICNote.textStorage`,
