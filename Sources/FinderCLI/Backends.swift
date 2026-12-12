@@ -24,6 +24,27 @@ public struct NSWorkspaceFinderExternalActions: FinderExternalActioning {
   }
 }
 
+extension FinderReading {
+  func validateMoveDestination(_ destination: URL) throws {
+    guard try readMetadata(path: destination.path) == nil else {
+      throw CLIError(
+        code: .validationError, message: "Destination path already exists.",
+        details: ["path": destination.path])
+    }
+    let parent = destination.deletingLastPathComponent()
+    let metadata = try readMetadata(path: parent.path)
+    var linkedDirectory: ObjCBool = false
+    if metadata?.isSymbolicLink == true {
+      _ = FileManager.default.fileExists(atPath: parent.path, isDirectory: &linkedDirectory)
+    }
+    guard metadata?.isDirectory == true || linkedDirectory.boolValue else {
+      throw CLIError(
+        code: .notFound, message: "Destination parent directory was not found.",
+        details: ["path": parent.path])
+    }
+  }
+}
+
 public struct FileManagerFinderBackend: FinderReading, FinderMutating {
   public init() {}
 
@@ -57,20 +78,7 @@ public struct FileManagerFinderBackend: FinderReading, FinderMutating {
       throw CLIError(
         code: .notFound, message: "Finder item was not found.", details: ["path": path])
     }
-    guard !FileManager.default.fileExists(atPath: destination.path) else {
-      throw CLIError(
-        code: .validationError, message: "Destination path already exists.",
-        details: ["path": destination.path])
-    }
-    let destinationParent = destination.deletingLastPathComponent()
-    var isDirectory: ObjCBool = false
-    guard FileManager.default.fileExists(atPath: destinationParent.path, isDirectory: &isDirectory),
-      isDirectory.boolValue
-    else {
-      throw CLIError(
-        code: .notFound, message: "Destination parent directory was not found.",
-        details: ["path": destinationParent.path])
-    }
+    try validateMoveDestination(destination)
 
     try FileManager.default.moveItem(at: source, to: destination)
     return try itemRecord(destination)

@@ -89,6 +89,9 @@ public struct FinderCommand: Sendable {
       guard destinationPath != item.path else {
         throw CLIError(code: .validationError, message: "`--to` must differ from `--path`.")
       }
+      if options.dryRun {
+        try backend.validateMoveDestination(URL(fileURLWithPath: destinationPath))
+      }
       return try mutation(
         item,
         operation: "finder.move",
