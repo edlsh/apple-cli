@@ -11,7 +11,7 @@ struct RemindersReadSharedOptions: ParsableArguments, Sendable {
   @Flag(help: "Emit additional diagnostics where supported.")
   var verbose = false
 
-  @Option(help: "Output cap for list/search style reads.")
+  @Option(help: "Positive output cap for list/search style reads.", transform: CLISharedOptions.parseLimit)
   var limit: Int?
 
   var shared: CLISharedOptions {
