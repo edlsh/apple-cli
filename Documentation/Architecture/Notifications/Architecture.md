@@ -18,8 +18,10 @@ defines application authorization, request submission and local triggers.
 ## Implementation Mechanisms
 
 The `apple` executable embeds its application identity,
-`io.github.computer-mcp.apple-cli`, in its Info.plist. The backend checks that identity
-before obtaining UNUserNotificationCenter. The adapter invokes the same CLI.
+`io.github.edlsh.apple-cli`, in its Info.plist. The backend checks that identity
+before obtaining UNUserNotificationCenter. This keeps the fork's notification
+permissions and requests separate from upstream. All mutations below also
+require `--allow-write` on the CLI.
 
 `settings` and `doctor` query this application's native settings without
 requesting authorization. Only `permissions request` asks the system for

@@ -56,65 +56,15 @@ struct MCPExecutableTests {
     #expect(initializeResult.serverInfo.version == CLIVersion.current)
     #expect(initializeResult.capabilities.tools != nil)
 
-    let (tools, _) = try await client.listTools()
-    #expect(
-      tools.map(\.name) == [
-        "apple_cli_list_targets",
-        "apple_cli_doctor",
-        "apple_cli_status",
-        "apple_cli_help",
-        "apple_cli_command_catalog",
-        "apple_cli_run",
-      ])
-
-    let listTargets: RequestContext<CallTool.Result> = try await client.callTool(
-      name: "apple_cli_list_targets",
-      arguments: [:]
-    )
-    let result = try await listTargets.value
-    #expect(result.isError == false)
-    let object = try #require(result.structuredContent?.objectValue)
-    let targets = try #require(object["targets"]?.arrayValue).compactMap { $0.stringValue }
-    #expect(targets.contains("notes"))
-    #expect(targets.contains("reminders"))
-    #expect(!targets.contains("apple-cli-mcp"))
-
-    let help: RequestContext<CallTool.Result> = try await client.callTool(
-      name: "apple_cli_help", arguments: ["target": .string("notes")]
-    )
-    let helpResult = try await help.value
-    let helpPayload = try #require(helpResult.structuredContent?.objectValue)
-    #expect(helpResult.isError == false)
-    #expect(helpPayload["exitCode"]?.intValue == 0)
-    #expect(helpPayload["stdout"]?.stringValue?.contains("USAGE: apple notes") == true)
-
-    let preview: RequestContext<CallTool.Result> = try await client.callTool(
-      name: "apple_cli_run",
-      arguments: [
-        "target": .string("notifications"),
-        "arguments": .array([
-          .string("preview"), .string("--title"), .string("release-test"),
-          .string("--body"), .string("preview"),
-        ]),
-      ]
-    )
-    let previewResult = try await preview.value
-    #expect(previewResult.isError == false)
-    #expect(previewResult.structuredContent?.objectValue?["exitCode"]?.intValue == 0)
+    try await verifyReadTools(client)
 
     try await withThrowingTaskGroup(of: Void.self) { group in
       for index in 0..<4 {
         group.addTask {
           let body = "concurrent-\(index)-" + String(repeating: "frame", count: 16_384)
           let context: RequestContext<CallTool.Result> = try await client.callTool(
-            name: "apple_cli_run",
-            arguments: [
-              "target": .string("notifications"),
-              "arguments": .array([
-                .string("preview"), .string("--title"), .string("framing-test"),
-                .string("--body"), .string(body),
-              ]),
-            ])
+            name: "apple_notifications_preview",
+            arguments: ["title": .string("framing-test"), "body": .string(body)])
           let result = try await context.value
           #expect(result.isError == false)
           #expect(result.structuredContent?.objectValue?["exitCode"]?.intValue == 0)
@@ -190,51 +140,7 @@ struct MCPExecutableTests {
     #expect(initializeResult.serverInfo.version == CLIVersion.current)
     #expect(initializeResult.capabilities.tools != nil)
 
-    let (tools, _) = try await client.listTools()
-    #expect(
-      tools.map(\.name) == [
-        "apple_cli_list_targets",
-        "apple_cli_doctor",
-        "apple_cli_status",
-        "apple_cli_help",
-        "apple_cli_command_catalog",
-        "apple_cli_run",
-      ])
-
-    let listTargets: RequestContext<CallTool.Result> = try await client.callTool(
-      name: "apple_cli_list_targets",
-      arguments: [:]
-    )
-    let result = try await listTargets.value
-    #expect(result.isError == false)
-    let object = try #require(result.structuredContent?.objectValue)
-    let targets = try #require(object["targets"]?.arrayValue).compactMap { $0.stringValue }
-    #expect(targets.contains("notes"))
-    #expect(targets.contains("reminders"))
-    #expect(!targets.contains("apple-cli-mcp"))
-
-    let help: RequestContext<CallTool.Result> = try await client.callTool(
-      name: "apple_cli_help", arguments: ["target": .string("notes")]
-    )
-    let helpResult = try await help.value
-    let helpPayload = try #require(helpResult.structuredContent?.objectValue)
-    #expect(helpResult.isError == false)
-    #expect(helpPayload["exitCode"]?.intValue == 0)
-    #expect(helpPayload["stdout"]?.stringValue?.contains("USAGE: apple notes") == true)
-
-    let preview: RequestContext<CallTool.Result> = try await client.callTool(
-      name: "apple_cli_run",
-      arguments: [
-        "target": .string("notifications"),
-        "arguments": .array([
-          .string("preview"), .string("--title"), .string("release-test"),
-          .string("--body"), .string("preview"),
-        ]),
-      ]
-    )
-    let previewResult = try await preview.value
-    #expect(previewResult.isError == false)
-    #expect(previewResult.structuredContent?.objectValue?["exitCode"]?.intValue == 0)
+    try await verifyReadTools(client)
 
     await client.disconnect()
   }
@@ -312,6 +218,19 @@ struct MCPExecutableTests {
     #expect((finalCloseResponse as? HTTPURLResponse)?.statusCode == 200)
   }
 
+}
+
+private func verifyReadTools(_ client: Client) async throws {
+  let (tools, _) = try await client.listTools()
+  #expect(tools.map(\.name) == AppleMCPAdapter().tools().map(\.name))
+  let preview: RequestContext<CallTool.Result> = try await client.callTool(
+    name: "apple_notifications_preview",
+    arguments: ["title": .string("release-test"), "body": .string("preview --allow-write")])
+  let result = try await preview.value
+  #expect(result.isError == false)
+  let output = try #require(result.structuredContent?.objectValue)
+  #expect(output["exitCode"]?.intValue == 0)
+  #expect(output["stdout"]?.stringValue?.contains("preview --allow-write") == true)
 }
 
 private func stopTestProcess(_ process: Process) {

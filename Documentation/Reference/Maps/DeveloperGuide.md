@@ -43,7 +43,7 @@ encoding before making that call. Guard other constructors and getters by their
 ABI. Store and fetch callbacks share a deadline; late callbacks are closed out,
 and no native cancellation method is available on this request. Deterministic
 command tests use a configured reader; native store identity and fields require
-a separate real CLI/MCP read.
+a separate native read through the CLI.
 
 Collection writes also belong to `MapsSyncSavedPlacesBackend`. Validate mutation
 inputs and the native constructor/setter/save/delete ABIs before changing objects.

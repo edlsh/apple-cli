@@ -9,7 +9,8 @@ apple print printers list --json
 apple print jobs list --json
 ```
 
-Submitting and canceling jobs use the DryRun safety flow:
+Use `--dry-run` to preview a print request. Submitting or canceling a job
+requires both `--allow-write` and `--allow-external-dispatch`.
 
 ```bash
 apple print jobs submit --printer PRINTER_ID --file document.pdf --dry-run --json

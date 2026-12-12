@@ -16,18 +16,15 @@ The primary resource is omitted when it would repeat the target:
 
 - `apple notes list`
 - `apple reminders create`
-- `apple messages send`
 - `apple maps open`
 - `apple clipboard read`
 - `apple notifications send`
-- `apple intelligence doctor`
 
 Non-primary resources stay explicit:
 
 - `apple notes accounts list`
 - `apple calendar events list`
 - `apple contacts groups members`
-- `apple mail messages read`
 - `apple finder items search`
 - `apple numbers tables read`
 - `apple keynote presentations export`
@@ -71,8 +68,6 @@ Accepted targets:
 - `calendar`
 - `reminders`
 - `contacts`
-- `mail`
-- `messages`
 - `maps`
 - `finder`
 - `numbers`
@@ -84,8 +79,6 @@ Accepted targets:
 - `print`
 - `clipboard`
 - `notifications`
-- `intelligence`
-- `tcc`
 
 The package executable products are exactly:
 
@@ -113,10 +106,6 @@ design.
   mutation.
 - `contacts` owns Contacts.framework records, duplicate detection, groups,
   vCard import/export, and group membership changes.
-- `mail` owns accounts, mailboxes, message metadata, bounded body search,
-  explicit bounded body preview, reply/forward preview, draft,
-  reply-draft/forward-draft, send, move, archive, and delete.
-- `messages` owns local Messages read/search and safety-gated send flows.
 - `maps` owns native place search/read, saved favorite reads, collection lifecycle
   and existing member links, route and ETA requests,
   query or coordinate directions link previews, and safety-gated `maps:` URL open.
@@ -139,18 +128,6 @@ design.
 - `notifications` owns this tool's preview, authorization, submission and scoped
   pending/delivered management through UserNotifications. The CLI embeds its
   application identity; authorization requests and removals have explicit gates.
-- `intelligence` owns Apple Intelligence workflows as a Swift target-local
-  implementation. Its current production line is a local-cache path; the
-  current backend uses macOS eligibility cache files and `eligibilityd`. It
-  includes support/doctor/verify,
-  risk-flag-gated answer/comprehensive plist enablement, optional eligibility
-  country cache rewrite, `reset-cache` with optional kickstart, rollback,
-  unlock, one-shot `lldb` recompute, optional LaunchDaemon service
-  install/uninstall.
-- `tcc` owns TCC service catalog, current-process identity diagnostics,
-  read-only database inspection, target-assisted doctor mapping, official
-  `tccutil reset`, explicit permission preflight/request helpers, and
-  gated private TCC database/framework write diagnostics.
 
 ## Constraints
 
@@ -192,16 +169,13 @@ design.
 - Small duplication across targets is acceptable when it preserves ownership.
 - `finder` is not a shell executor, recursive file processor, or general
   content-write surface.
-- `messages` does not create groups or expose generic Messages automation.
 - iWork targets are bounded to their own document or presentation paths.
-- `print` submit/cancel are high-risk actions and require `--dry-run` preview
-  support plus `--allow-external-dispatch` for execution.
+- Every mutation or external action requires `--allow-write` for execution.
+  For example, `print` submit/cancel also require `--allow-external-dispatch`.
+  Use `--dry-run` for a preview.
 - `clipboard` is a sensitive system domain target, not arbitrary app
   automation.
 - `notifications` must not claim global notification history access.
-- `intelligence` must not silently execute `curl`, external release binaries,
-  `lldb` attachment, LaunchDaemon persistence, or system cache mutation without
-  the target-local `--allow-*` risk flags.
 
 ## Cross-cutting Concerns
 
@@ -215,15 +189,11 @@ design.
 
 ## Risks / Known Gaps
 
-- Messages generic chat automation, new group creation, and oversized
-  conversation sends need focused identity policy before support.
 - Deep iWork content extraction, app-native export beyond implemented
   QuickLook-backed/package paths, and broader writes need validation in
   target-local implementations.
 - Other write/external actions need focused identity and DryRun validation
   before support.
-- Mail attachment extraction/save needs focused privacy, size, file-type,
-  output-path, and DryRun design before support.
 - CLI contract details are owned by `CliContract.md`.
 
 ## Related Decisions
@@ -236,4 +206,3 @@ design.
 - [0007: Unified Apple Command Tree and Official Swift Mechanics](../Decisions/0007-UnifiedAppleCommandTreeAndOfficialSwiftMechanics.md)
 - [0008: Direct Official Package Mechanics](../Decisions/0008-DirectOfficialPackageMechanics.md)
 - [0013: Options Safety Naming And Risk Flags](../Decisions/0013-OptionsSafetyNamingAndRiskFlags.md)
-- [0014: TCC Target Surface And Safety Gates](../Decisions/0014-TccTargetSurfaceAndSafetyGates.md)

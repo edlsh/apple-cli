@@ -10,7 +10,6 @@
 <p align="center">A local macOS CLI and MCP server for Apple apps.</p>
 
 <p align="center">
-  <a href="https://github.com/computer-mcp/apple-cli/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/computer-mcp/apple-cli/ci.yml?branch=master&label=CI&style=flat"></a>
   <a href="Package.swift"><img alt="Swift 6.3 or newer" src="https://img.shields.io/badge/Swift-6.3%2B-orange?style=flat"></a>
   <a href="Documentation/Reference/ReleaseGuide.md"><img alt="Platform: macOS arm64" src="https://img.shields.io/badge/platform-macOS%20arm64-lightgrey?style=flat"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat"></a>
@@ -26,16 +25,16 @@
 
 ## Overview
 
-Apple apps, from your terminal. `apple` brings Notes, Reminders, Calendar, Mail, Photos and other
-Apple app and system targets to one macOS command, with structured JSON output and an optional MCP
-server for local agents.
+This is the source-built [edlsh fork](https://github.com/edlsh/apple-cli) of
+[computer-mcp/apple-cli](https://github.com/computer-mcp/apple-cli). It keeps 15 targets.
+Mail, Messages, Apple Intelligence and macOS privacy database commands are excluded.
 
-- **Script everyday workflows.** Search Notes, organize Reminders, inspect calendars, query
-  Photos and work with local files.
-- **Use predictable output.** JSON results, stable error codes and bounded reads make commands
-  usable in scripts.
-- **Connect your agent.** The MCP server exposes the same CLI capabilities through stdio or
-  Streamable HTTP.
+- **Read by default.** Writes and external actions require `--allow-write` for each invocation
+  plus any command-specific risk flags. Use `--dry-run` for supported previews.
+- **Use named MCP tools.** The server exposes selected reads and local previews.
+  Clients cannot pass raw command lines or authorize changes.
+- **Control data access.** A read can return sensitive information, launch an app or prompt for
+  macOS access. Connect only trusted clients. The fork uses its own notification identity.
 
 > **Alpha preview · macOS arm64.** Feature availability depends on the target, OS, account and
 > permissions. See the [Release Guide](Documentation/Reference/ReleaseGuide.md) for the tested
@@ -63,44 +62,15 @@ required by the package. From the repository root:
 
 ~~~bash
 scripts/bootstrap
-xcrun swift build --force-resolved-versions
-.build/debug/apple --help
+xcrun swift build -c release --force-resolved-versions
+.build/release/apple --help
 ~~~
 
 Rerun `scripts/bootstrap` after changing Xcode or the SDK. The declared macOS 13 deployment floor
 is a build setting; runtime support requires validation on the intended OS and architecture.
 
-### Releases
-
-Releases install on macOS arm64 through two channels.
-
-| macOS | Version |
-| --- | --- |
-| 27.0 | v0.1.0-alpha.4 |
-| 27.2 | v0.1.0-alpha.5 |
-
-**Homebrew**, from the organization tap, which installs both executables and their runtime
-libraries from the accepted GitHub release and declares the tested macOS requirement:
-
-~~~bash
-brew install computer-mcp/tap/apple-cli
-apple --version
-~~~
-
-**Release archive**, built, tested and published by GitHub Actions on
-[GitHub Releases](https://github.com/computer-mcp/apple-cli/releases). In the download directory,
-replacing `VERSION`:
-
-~~~bash
-shasum -a 256 -c apple-cli-VERSION-macos-arm64.tar.gz.sha256
-tar -xzf apple-cli-VERSION-macos-arm64.tar.gz
-export PATH="$PWD/apple-cli-VERSION-macos-arm64/bin:$PATH"
-apple --version
-~~~
-
-Keep the complete `bin` directory together: `apple`, `apple-cli-mcp` and any bundled Swift runtime
-libraries. The [Release Guide](Documentation/Reference/ReleaseGuide.md#install-the-archive) covers
-relocation, signatures and compatibility.
+Use the executables in `.build/release/` for the examples below. Upstream Homebrew packages
+and release archives have different commands and safety behavior.
 
 ## Usage
 
@@ -134,7 +104,7 @@ apple reminders create \
 An explicit create request can then run with the same list and title:
 
 ~~~bash
-apple reminders create --list Today --title "Follow up" --json
+apple reminders create --list Today --title "Follow up" --allow-write --json
 ~~~
 
 ### Structured output
@@ -148,10 +118,10 @@ without accessing app data or sending a notification.
 Start with `apple <target> doctor --json` when a target cannot access an app or its data. Some
 workflows need macOS permissions or app automation approval.
 
-Use `--dry-run` to inspect a proposed mutation. External dispatch, destructive selections and
-system operations require the specific `--allow-*` flag named by the command. `--json` controls
-output; authorization comes from the requested operation and its gates. See
-[Safety Gates](Documentation/Reference/SafetyGates.md) for the full contract.
+Without `--allow-write`, the CLI refuses changes with exit code 9 and
+`unsafe_mutation_refused`. The flag alone cannot override existing safeguards. For example,
+creating a file also requires `--allow-artifact-action`. A preview does not grant approval for
+a later command. See [Safety Gates](Documentation/Reference/SafetyGates.md).
 
 ## Targets
 
@@ -160,10 +130,10 @@ Choose a target to open its user guide:
 | Workflow | Targets |
 | --- | --- |
 | Notes and planning | [`notes`](Documentation/Reference/Notes/UserGuide.md) · [`reminders`](Documentation/Reference/Reminders/UserGuide.md) · [`calendar`](Documentation/Reference/Calendar/UserGuide.md) · [`contacts`](Documentation/Reference/Contacts/UserGuide.md) |
-| Communication | [`mail`](Documentation/Reference/Mail/UserGuide.md) · [`messages`](Documentation/Reference/Messages/UserGuide.md) · [`facetime`](Documentation/Reference/FaceTime/UserGuide.md) |
+| Communication | [`facetime`](Documentation/Reference/FaceTime/UserGuide.md) |
 | Browsing, media and files | [`safari`](Documentation/Reference/Safari/UserGuide.md) · [`maps`](Documentation/Reference/Maps/UserGuide.md) · [`photos`](Documentation/Reference/Photos/UserGuide.md) · [`finder`](Documentation/Reference/Finder/UserGuide.md) |
 | Documents | [`pages`](Documentation/Reference/Pages/UserGuide.md) · [`numbers`](Documentation/Reference/Numbers/UserGuide.md) · [`keynote`](Documentation/Reference/Keynote/UserGuide.md) |
-| System utilities | [`print`](Documentation/Reference/Print/UserGuide.md) · [`clipboard`](Documentation/Reference/Clipboard/UserGuide.md) · [`notifications`](Documentation/Reference/Notifications/UserGuide.md) · [`intelligence`](Documentation/Reference/Intelligence/UserGuide.md) · [`tcc`](Documentation/Reference/TCC/UserGuide.md) |
+| System utilities | [`print`](Documentation/Reference/Print/UserGuide.md) · [`clipboard`](Documentation/Reference/Clipboard/UserGuide.md) · [`notifications`](Documentation/Reference/Notifications/UserGuide.md) |
 
 Coverage varies by target. Pages focuses on metadata and export; Keynote supports native slide
 reads and PDF export alongside cached previews. Numbers supports reads, exports and single-cell
@@ -178,19 +148,18 @@ path to the executable and `stdio` as its argument:
 
 | Client setting | Value |
 | --- | --- |
-| Command | `/path/to/extracted-release/bin/apple-cli-mcp` |
+| Command | `/path/to/apple-cli/.build/release/apple-cli-mcp` |
 | Arguments | `stdio` |
 
-For Homebrew, get the full command path with `echo "$(brew --prefix)/bin/apple-cli-mcp"`. To start
-the server directly:
+Use `tools/list` to discover the [named read tools](Documentation/Architecture/McpAdapterBoundary.md).
+For example, call `apple_notes_list` with `{"limit": 5}`. Start the server locally with
 
 ~~~bash
-apple-cli-mcp stdio
+.build/release/apple-cli-mcp stdio
 ~~~
 
-The adapter finds `apple` beside its own executable. Keep both programs and the bundled runtime
-libraries together. For a separate CLI directory, set `APPLE_CLI_BIN_DIR` to the directory
-containing `apple`.
+Keep the matching `apple` and `apple-cli-mcp` binaries together. If you set
+`APPLE_CLI_BIN_DIR`, point it at the directory containing the trusted CLI from this build.
 
 Streamable HTTP is also available on loopback:
 
@@ -198,7 +167,7 @@ Streamable HTTP is also available on loopback:
 apple-cli-mcp serve http --host 127.0.0.1 --port 8765 --path /mcp
 ~~~
 
-The same target permissions and mutation gates apply through MCP. See
+Both transports expose the same read-only tools. See
 [MCP setup](Documentation/Reference/AppleCLIUserGuide.md#mcp-setup) for discovery, remote access and
 authentication.
 

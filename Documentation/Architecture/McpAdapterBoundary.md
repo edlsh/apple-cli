@@ -1,182 +1,92 @@
-# MCP Adapter Boundary
+# MCP adapter boundary
 
-## Scope / Purpose
+`apple-cli-mcp` exposes selected reads and local previews from `apple`.
+Both stdio and Streamable HTTP use the same tool definitions. A client can
+choose a tool and supply its named input fields. It cannot choose an executable,
+target, subcommand, raw argument list or authorization flag. Writes and external
+actions are available only through the [CLI](CliContract.md).
 
-This document defines how MCP should relate to `apple-cli`.
+## Tool selection and validation
 
-## Context / Boundaries
+Use MCP `tools/list` for the exact input schemas. For example, sending
+`{"query":"meeting","folder":"Work","limit":10}` to `apple_notes_search`
+runs `apple notes search --query=meeting --folder=Work --limit=10 --json`.
 
-MCP is an integration surface for clients. It is not the product core. MCP
-tools adapt to the `apple` command tree across the target catalog and inherit
-its safety constraints.
+The [adapter](../../Sources/AppleMCPAdapter/AppleMCPAdapter.swift) defines a
+fixed CLI path and permitted fields for each tool. The same definitions drive
+discovery and dispatch. Adding a CLI command does not expose it through MCP.
+Before starting a subprocess, the adapter checks the tool name, rejects unknown
+fields and validates required fields, types and numeric bounds. Each string
+becomes one argument with a fixed option name and an attached value. Blank
+strings, leading dashes and embedded NULs are rejected. The CLI still checks
+target-specific rules such as date ranges, selectors and file types.
 
-The dependency direction is CLI to MCP adapter, not MCP to core behavior. MCP
-protocol and transport mechanics belong to the MCP Swift SDK, consumed through
-the [Computer MCP fork](https://github.com/computer-mcp/swift-sdk) at
-`0.13.2-computer-mcp.1`, and are used directly in the adapter layer.
+Every tool accepts an optional integer `timeoutSeconds` from 1 through 120
+(default 30). Where a tool advertises `limit`, it accepts an integer from 1
+through 100 (default 50). Other fields are strings.
 
-## Constraints
-
-- MCP must not bypass CLI validation.
-- MCP must not expose hidden write or destructive operations.
-- MCP must not become a reason to hide target-local ownership behind generic
-  tools.
-- MCP must not define the core command grammar.
-- MCP SDK types must not be cloned into local protocol models. Use SDK
-  `Server`, `StdioTransport`, `StatefulHTTPServerTransport`, `Tool`, `Value`,
-  `ListTools`, and `CallTool` types directly at the `AppleMCPServer` /
-  `AppleMCPAdapter` boundary.
-- Local structured content payload structs are allowed only when they describe
-  CLI contract data such as accepted targets, subprocess stdout/stderr, and exit
-  status. They must not be MCP SDK-shaped replacements for `Tool`, `Value`, or
-  `CallTool.Result`.
-
-## Current Structure
-
-`apple-cli-mcp` is an SDK-backed MCP server executable over the
-canonical CLI targets. It supports stdio as the default local transport and
-Streamable HTTP as an explicit `serve http` transport.
-
-`AppleMCPServer` uses the MCP SDK server lifecycle, stdio transport, and
-`StatefulHTTPServerTransport` directly. Its tool handler wiring is created by a
-shared `AppleMCPServerFactory` in the adapter boundary so server runtime and
-client/server tests exercise the same official SDK `ListTools` and `CallTool`
-handlers. Hummingbird is used only as the HTTP host shell for Streamable HTTP:
-it listens on host/port, routes the configured endpoint path, collects request
-bodies, converts HTTP requests and responses, and streams SSE response chunks.
-Hummingbird does not own MCP protocol, JSON-RPC dispatch, sessions, or tools.
-
-`AppleMCPAdapter` uses MCP SDK tool/value/result types directly, validates the
-requested target against the accepted target catalog, appends `--json` for
-generic command execution when needed, appends `--help` for help discovery when
-needed, builds bounded command catalogs by recursively reading CLI help, and
-awaits the canonical `apple` executable as a subprocess. The runner and tool
-handler propagate cancellation through process cleanup; unrelated requests can
-progress concurrently. A catalog traverses help sequentially within its depth
-and command bounds. Command catalogs are
-derived from the CLI help surface and include command paths, usage lines,
-subcommands, parsed option metadata, and per-command `inputSchema` objects
-derived from each command's `USAGE` and `OPTIONS:` text. Those schemas identify
-CLI option property names, required options visible in the usage line,
-boolean flags, valued options, basic value types, CLI flag names, and CLI
-argument order for client UI/validation. They do not define a separate MCP
-grammar or bypass the CLI parser. Its tool responses preserve CLI stdout,
-stderr, exit code, JSON envelopes, error categories, help output, and DryRun
-safety behavior.
-
-Execution responses contain the target, exit code, success state, stdout, and
-stderr. CLI arguments are forwarded to the runner without being copied into
-the response. Unexpected adapter failures use a stable internal-error message;
-typed CLI errors retain their categories and recovery details.
-
-The server declares the MCP tools capability only. It does not expose MCP
-resources or prompts.
-
-MCP packages or executables translate tool requests into
-`apple <target> <resource?> <action> [options]` commands.
-
-### Message Decoding and Errors
-
-The SDK preserves JSON integers within the platform's signed `Int` range
-exactly, including values beyond the exact integer range of `Double`. On
-supported macOS targets this is `-9223372036854775808` through
-`9223372036854775807`. Integers outside that range, including in `_meta` or
-numeric tool arguments, fail SDK params decoding before adapter dispatch. The
-server returns JSON-RPC invalid params `-32602` with the request's own id.
-Finite fractional values retain floating-point representation.
-
-The SDK recovers the JSON-RPC envelope (`jsonrpc`, `id`, `method`) independently
-of the value decoder. Invalid JSON returns parse error `-32700` with a null id;
-undecodable params return `-32602` with the request's id. An invalid request
-object returns invalid request `-32600` with its readable id, or a null id.
-Notifications receive no reply. An undecodable response never takes a request
-route or receives an error reply; the SDK fails any matching server-to-client
-request.
-
-HTTP decode errors complete the carrying POST or request stream, with routing
-that preserves numeric and string id types. HTTP transports reject batches
-with `-32600` and a null id. An `initialize` whose params cannot decode creates
-no session or server initialization state. These behaviors follow the fork's
-[JSON-RPC and transport contract](https://github.com/computer-mcp/swift-sdk/blob/0.13.2-computer-mcp.1/FORK.md).
-
-In-range integers reach the adapter's existing argument validation.
-`timeoutSeconds` remains bounded to 1 through 120; command catalog `maxDepth`
-and `maxCommands` remain bounded to 0 through 4 and 1 through 200 respectively.
-CLI validation failures retain their tool-result error envelopes.
-
-## Current Tool Catalog
-
-The current MCP catalog has exactly six tools:
-
-| Tool | Behavior |
+| Target | Available MCP tools |
 | --- | --- |
-| `apple_cli_list_targets` | Returns the accepted `apple` target catalog from `AppleMCPAdapter`. |
-| `apple_cli_doctor` | Runs `apple <target> doctor --json` for one accepted target and preserves permission diagnostics. |
-| `apple_cli_status` | Runs `apple <target> --json` for one accepted target and returns the canonical target status envelope. |
-| `apple_cli_help` | Runs `apple <target> [subcommand path] --help` for one accepted target and preserves CLI help output without appending `--json`. |
-| `apple_cli_command_catalog` | Recursively runs `apple <target> [subcommand path] --help` up to bounded `maxDepth` and `maxCommands`, parses usage, subcommands, `OPTIONS:` metadata, and per-command `inputSchema` metadata, and returns a CLI-derived command catalog without appending `--json`. |
-| `apple_cli_run` | Runs one accepted target with explicit CLI arguments, appends `--json` when omitted, validates the target against the 19 accepted targets, and accepts `timeoutSeconds` from 1 through 120. |
+| Notes | `apple_notes_accounts_list`, `apple_notes_folders_list`, `apple_notes_list`, `apple_notes_search`, `apple_notes_read` |
+| Calendar | `apple_calendar_calendars_list`, `apple_calendar_events_list`, `apple_calendar_events_search`, `apple_calendar_events_read`, `apple_calendar_availability_check` |
+| Reminders | `apple_reminders_lists_list`, `apple_reminders_list`, `apple_reminders_search`, `apple_reminders_read`, `apple_reminders_attachments_list` |
+| Contacts | `apple_contacts_search`, `apple_contacts_read` |
+| Maps | `apple_maps_favorites_list`, `apple_maps_directions_preview` |
+| Finder | `apple_finder_items_list`, `apple_finder_items_search`, `apple_finder_items_metadata` |
+| Numbers | `apple_numbers_documents_list` |
+| Pages | `apple_pages_documents_list` |
+| Keynote | `apple_keynote_presentations_list` |
+| FaceTime | `apple_facetime_calls_prepare` |
+| Safari | `apple_safari_window_list`, `apple_safari_window_tab_list` |
+| Photos | `apple_photos_libraries_list`, `apple_photos_media_items_search` |
+| Print | `apple_print_printers_list`, `apple_print_jobs_list` |
+| Clipboard | `apple_clipboard_types`, `apple_clipboard_read` |
+| Notifications | `apple_notifications_preview` |
 
-This six-tool catalog is a generic CLI adapter, not a hidden product surface.
-It does not add behavior that is unavailable through `apple`. Future
-per-command tools or stronger schemas may be introduced only when their schemas
-are derived from the canonical CLI contract and preserve the same validation,
-`DryRun` payload, stdout/stderr, exit-code, and JSON-envelope behavior.
+## Access and results
 
-## Key Principles
+Read access can expose private data, including clipboard text and note bodies.
+A read can trigger a macOS permission prompt. Connect only trusted clients.
+Use client-side controls to limit which tools are available to an agent.
+Keep the server and CLI together. If you set `APPLE_CLI_BIN_DIR`, use a
+trusted directory containing the matching CLI. See the
+[setup guide](../Reference/AppleCLIUserGuide.md#mcp-setup).
 
-- The CLI contract is canonical.
-- MCP tool names should map clearly to CLI operations or to explicit adapter
-  operations over the CLI contract.
-- MCP errors should preserve CLI error categories.
-- MCP clients must preserve reader-facing `message` text for display, but must
-  not branch on localized wording. Use CLI codes, details, exit status, and
-  `DryRun` fields for logic.
-- Lifecycle, configuration, and client setup are adapter concerns.
-- SDK protocol, JSON-RPC, and transport mechanics are SDK concerns. This
-  repository should not maintain `JSONValue`, `CLIMCPTool`, custom framing, or
-  other MCP-shaped protocol clones.
-- HTTP listener and request/response bridging are host-shell concerns in
-  `AppleMCPServer`; they must not move into business target modules.
-- Adapter payload types should be named and shaped around CLI contract data, not
-  around MCP protocol mechanics already owned by the SDK.
-- MCP tools may mirror CLI command names, but the CLI contract remains
-  canonical.
-- Expanding the target catalog expands what MCP may adapt, but it does not
-  allow MCP to introduce hidden behavior or generic whole-Mac tools.
+The adapter awaits the CLI subprocess asynchronously. Cancellation propagates
+to process cleanup while independent requests can continue. A forced stop,
+including a timeout, can leave a temporary Photos or Safari snapshot on disk.
+Results include
+`target`, `exitCode`, `ok`, `stdout` and `stderr`. The CLI JSON envelope is in
+`stdout`. The adapter does not copy the request arguments into the response.
+CLI output may itself contain inputs, for example the body of a notification
+preview. Unexpected adapter errors use a fixed message. Typed CLI errors retain
+their codes and recovery details.
 
-## Cross-cutting Concerns
+## Transport
 
-- Client-specific MCP setup belongs in adapter docs.
-- Adapter lifecycle and client setup must stay outside the core CLI contract.
-- Permission wording and recovery boundaries follow
-  [Permission And Wording](PermissionAndWording.md).
-- Stdio remains the default transport. Streamable HTTP must be requested
-  explicitly with `apple-cli-mcp serve http`.
-- Streamable HTTP binds to loopback by default. Non-loopback serving must be an
-  explicit opt-in and must be protected by bearer token or deployment-layer
-  controls.
-- HTTP host configuration accepts a hostname or IP address and rejects URL
-  components before starting the listener.
-- HTTP session admission counts active sessions and sessions being initialized
-  against `--max-sessions`. Failed initialization and session closure release
-  capacity.
+`AppleMCPServerFactory` registers the Swift SDK's `ListTools` and `CallTool`
+handlers. The [Computer MCP Swift SDK](https://github.com/computer-mcp/swift-sdk/blob/0.13.2-computer-mcp.1/FORK.md)
+owns JSON-RPC, protocol types, sessions, stdio and Streamable HTTP. Hummingbird
+hosts the HTTP endpoint. Stdio is the default. `apple-cli-mcp serve http`
+binds to loopback by default. Non-loopback serving requires explicit opt-in
+and authentication. Session limits include pending initializations and release
+capacity on failure or close.
 
-## Risks / Known Gaps
+The SDK preserves signed 64-bit integers exactly. Out-of-range integers fail
+params decoding with JSON-RPC error `-32602` and the request's ID before the
+adapter runs. Invalid JSON receives `-32700` with a null ID. Invalid requests
+receive `-32600` with a readable ID or null. Notifications receive no response.
+HTTP batches are rejected with `-32600` and a null ID.
 
-- MCP schemas must stay derived from CLI contracts.
-- In-process SDK client/server validation covers tool listing, catalog schema
-  consumption, and `apple_cli_run` safety argument preservation through official
-  MCP transports and method handlers. Executable black-box stdio validation
-  starts the real `apple-cli-mcp stdio` process and verifies initialize,
-  `listTools`, and `callTool` through an official SDK client. Executable
-  black-box Streamable HTTP validation starts the real `apple-cli-mcp serve http`
-  process and verifies initialize, `listTools`, and `callTool` through
-  `HTTPClientTransport`.
+## Verification
 
-## Related Decisions
+The in-memory SDK tests check schemas, fixed argument construction, rejected
+requests and error privacy. Executable tests run the local notification preview
+through both transports without sending a notification.
 
-- [Repository Identity](RepositoryIdentity.md)
-- [0003: MCP Is Adapter, Not Core](../Decisions/0003-McpIsAdapterNotCore.md)
-- [0008: Direct Official Package Mechanics](../Decisions/0008-DirectOfficialPackageMechanics.md)
-- [0009: MCP Streamable HTTP Uses Hummingbird](../Decisions/0009-McpStreamableHttpUsesHummingbird.md)
+## Related decisions
+
+- [Repository identity](RepositoryIdentity.md)
+- [MCP as an adapter](../Decisions/0003-McpIsAdapterNotCore.md)
+- [Direct official package mechanics](../Decisions/0008-DirectOfficialPackageMechanics.md)
+- [Streamable HTTP with Hummingbird](../Decisions/0009-McpStreamableHttpUsesHummingbird.md)

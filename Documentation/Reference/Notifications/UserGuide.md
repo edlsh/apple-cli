@@ -2,7 +2,11 @@
 
 Use `apple notifications --help` and subcommand help as the first reference.
 
-Preview and send:
+The fork uses the `io.github.edlsh.apple-cli` notification identity.
+Authorization requests, submission, cancellation, and removal each require
+`--allow-write` plus the command-specific risk flag.
+
+Preview a notification and inspect the proposed submission.
 
 ```bash
 apple notifications preview --title "Build" --body "Done" --json
@@ -20,7 +24,7 @@ Ask for authorization explicitly:
 
 ```bash
 apple notifications permissions request --dry-run --json
-apple notifications permissions request --allow-persistent-action --json
+apple notifications permissions request --allow-write --allow-persistent-action --json
 ```
 
 The system may present a permission prompt for **Apple CLI**. Denied settings
@@ -31,7 +35,7 @@ After authorization, submit immediately or with a one-time delay:
 
 ```bash
 apple notifications send --title "Build" --body "Done" \
-  --id build-result --delay-seconds 60 --allow-external-dispatch --json
+  --id build-result --delay-seconds 60 --allow-write --allow-external-dispatch --json
 ```
 
 The returned ID is `apple-cli:build-result`. Reusing an ID replaces that native
@@ -50,7 +54,7 @@ Inspect requests waiting for their trigger:
 apple notifications pending list --limit 50 --json
 apple notifications pending read --id build-result --json
 apple notifications pending cancel --id build-result --dry-run --json
-apple notifications pending cancel --id build-result --allow-persistent-action --json
+apple notifications pending cancel --id build-result --allow-write --allow-persistent-action --json
 ```
 
 Lists return summaries sorted by ID; `--limit` accepts 1...500 and defaults to 50.
@@ -62,7 +66,7 @@ Inspect or remove this tool's entries still in Notification Center:
 ```bash
 apple notifications delivered list --json
 apple notifications delivered read --id build-result --json
-apple notifications delivered remove --id build-result --allow-persistent-action --json
+apple notifications delivered remove --id build-result --allow-write --allow-persistent-action --json
 ```
 
 Removal results distinguish `attempted`, `wasPresent` and `verifiedAbsent`.

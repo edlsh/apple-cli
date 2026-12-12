@@ -19,7 +19,9 @@ Keep detailed target design out of this file. Target-specific truth belongs in
   behavior, diagnostics, and mutation or external-action safety policy.
 - Read and search commands must be bounded enough to be scriptable and safe for
   local private data.
-- Mutations and external actions must declare a target-local safety policy.
+- The CLI requires `--allow-write` on every mutation and external action.
+  Target-specific gates apply in addition to that flag. MCP exposes only the
+  [curated read tools](McpAdapterBoundary.md).
 
 ## Target Index
 
@@ -29,8 +31,6 @@ Keep detailed target design out of this file. Target-specific truth belongs in
 | `calendar` | EventKit source/account and calendar reads, calendar lifecycle, event reads/searches/occurrences/stats/availability/export, and event create/update/delete. | [Calendar](Calendar/CapabilityList.md) |
 | `reminders` | ReminderKit reads/writes, rich Reminders metadata, Smart Lists, list organization, and read-only SQLite verifier/doctor evidence. | [Reminders](Reminders/CapabilityList.md) |
 | `contacts` | Contacts search/read/duplicates/groups, vCard import/export, contact mutations, and group membership changes. | [Contacts](Contacts/CapabilityList.md) |
-| `mail` | Mail accounts/mailboxes/message reads, bounded body preview/search, draft/reply/forward/send, and mailbox mutations. | [Mail](Mail/CapabilityList.md) |
-| `messages` | Local Messages conversation/message reads and safety-gated sends. | [Messages](Messages/CapabilityList.md) |
 | `maps` | Native address/POI search, place detail, saved favorite reads, collection lifecycle and existing member links, route calculation, ETA, directions links and safety-gated Maps open. | [Maps](Maps/CapabilityList.md) |
 | `finder` | Path-bounded file metadata, open/reveal, move/trash/delete, tags, and bounded file text writes. | [Finder](Finder/CapabilityList.md) |
 | `numbers` | `.numbers` document metadata, sheet/table reads, table export, single-cell text write, open, and QuickLook/package export. | [Numbers](Numbers/CapabilityList.md) |
@@ -42,8 +42,6 @@ Keep detailed target design out of this file. Target-specific truth belongs in
 | `print` | Printer/job inspection plus safety-gated print submission and cancellation. | [Print](Print/CapabilityList.md) |
 | `clipboard` | Bounded text and ordered typed items, verified conditional replacement, current-device writes and clear. | [Clipboard](Clipboard/CapabilityList.md) |
 | `notifications` | Preview, per-app settings, explicit authorization, callback-confirmed submission and scoped pending/delivered queries and removal. | [Notifications](Notifications/CapabilityList.md) |
-| `intelligence` | Apple Intelligence local-cache support/doctor/verify and risk-flag-gated enablement/recovery/service workflows. | [Intelligence](Intelligence/CapabilityList.md) |
-| `tcc` | TCC service/identity/database diagnostics, access preflight/request, reset, and gated private diagnostics. | [TCC](TCC/CapabilityList.md) |
 
 ## Related Architecture
 

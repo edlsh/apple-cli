@@ -20,8 +20,6 @@ Each target has a user guide, developer guide and architecture entry:
 | `calendar` | [Usage](Reference/Calendar/UserGuide.md) | [Development](Reference/Calendar/DeveloperGuide.md) | [Design](Architecture/Calendar/Architecture.md) |
 | `reminders` | [Usage](Reference/Reminders/UserGuide.md) | [Development](Reference/Reminders/DeveloperGuide.md) | [Design](Architecture/Reminders/Architecture.md) |
 | `contacts` | [Usage](Reference/Contacts/UserGuide.md) | [Development](Reference/Contacts/DeveloperGuide.md) | [Design](Architecture/Contacts/Architecture.md) |
-| `mail` | [Usage](Reference/Mail/UserGuide.md) | [Development](Reference/Mail/DeveloperGuide.md) | [Design](Architecture/Mail/Architecture.md) |
-| `messages` | [Usage](Reference/Messages/UserGuide.md) | [Development](Reference/Messages/DeveloperGuide.md) | [Design](Architecture/Messages/Architecture.md) |
 | `maps` | [Usage](Reference/Maps/UserGuide.md) | [Development](Reference/Maps/DeveloperGuide.md) | [Design](Architecture/Maps/Architecture.md) |
 | `finder` | [Usage](Reference/Finder/UserGuide.md) | [Development](Reference/Finder/DeveloperGuide.md) | [Design](Architecture/Finder/Architecture.md) |
 | `numbers` | [Usage](Reference/Numbers/UserGuide.md) | [Development](Reference/Numbers/DeveloperGuide.md) | [Design](Architecture/Numbers/Architecture.md) |
@@ -33,8 +31,6 @@ Each target has a user guide, developer guide and architecture entry:
 | `print` | [Usage](Reference/Print/UserGuide.md) | [Development](Reference/Print/DeveloperGuide.md) | [Design](Architecture/Print/Architecture.md) |
 | `clipboard` | [Usage](Reference/Clipboard/UserGuide.md) | [Development](Reference/Clipboard/DeveloperGuide.md) | [Design](Architecture/Clipboard/Architecture.md) |
 | `notifications` | [Usage](Reference/Notifications/UserGuide.md) | [Development](Reference/Notifications/DeveloperGuide.md) | [Design](Architecture/Notifications/Architecture.md) |
-| `intelligence` | [Usage](Reference/Intelligence/UserGuide.md) | [Development](Reference/Intelligence/DeveloperGuide.md) | [Design](Architecture/Intelligence/Architecture.md) |
-| `tcc` | [Usage](Reference/TCC/UserGuide.md) | [Development](Reference/TCC/DeveloperGuide.md) | [Design](Architecture/TCC/Architecture.md) |
 
 ## Documentation Areas
 

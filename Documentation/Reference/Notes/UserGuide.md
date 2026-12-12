@@ -6,16 +6,20 @@ writes, rich content operations, import/export, and diagnostics. The command
 surface stays user-facing; implementation details are documented in
 `../../Architecture/Notes/Architecture.md`.
 
+Use `--dry-run` where supported to preview changes. Each mutation, export, or
+external action requires `--allow-write` plus any additional risk flags shown.
+Reads such as `state activity` can become writes when given `--output`.
+
 ## Reads
 
 ```bash
 apple notes guide audit --json
 apple notes accounts list --json
 apple notes accounts workflow audit --json
-apple notes accounts add --provider google --json
-apple notes accounts remove --account ACCOUNT_ID --json
-apple notes accounts enable --account ACCOUNT_ID --json
-apple notes accounts disable --account ACCOUNT_ID --json
+apple notes accounts add --provider google --dry-run --json
+apple notes accounts remove --account ACCOUNT_ID --dry-run --json
+apple notes accounts enable --account ACCOUNT_ID --dry-run --json
+apple notes accounts disable --account ACCOUNT_ID --dry-run --json
 apple notes folders list --json
 apple notes folders move-impact --folder Work --account Archive --json
 apple notes folders workflow audit --json
@@ -677,7 +681,7 @@ apple notes smart-folders export-criteria \
   --folder Focus \
   --account ACCOUNT_ID \
   --output ./Focus.criteria.json \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 
 apple notes smart-folders import-criteria \
@@ -727,7 +731,7 @@ apple notes smart-folders convert-folder --folder Projects --account ACCOUNT_ID 
 apple notes smart-folders convert-folder \
   --folder Projects \
   --account ACCOUNT_ID \
-  --allow-destructive-selection \
+  --allow-write --allow-destructive-selection \
   --allow-persistent-action \
   --json
 ```
@@ -911,7 +915,7 @@ apple notes attachments add \
   --id NOTE_ID \
   --file ./Brief.pdf \
   --name Brief.pdf \
-  --json
+  --allow-write --json
 
 apple notes attachments add \
   --id NOTE_ID \
@@ -993,7 +997,7 @@ apple notes attachments rename \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --name "Brief renamed.pdf" \
-  --json
+  --allow-write --json
 ```
 
 The command changes the attachment display title and leaves attachment bytes
@@ -1017,7 +1021,7 @@ apple notes attachments remove \
 apple notes attachments remove \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
-  --json
+  --allow-write --json
 ```
 
 The command removes one selected attachment from one editable visible note.
@@ -1042,7 +1046,7 @@ apple notes attachments export \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --output ./Attachment.bin \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 ```
 
@@ -1069,7 +1073,7 @@ apple notes attachments export-pdf \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --output ./Attachment.pdf \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 ```
 
@@ -1164,7 +1168,7 @@ apple notes attachments recognized-text export \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --output ./recognized.txt \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 
 apple notes attachments recognized-text generate \
@@ -1179,7 +1183,7 @@ apple notes attachments recognized-text generate \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --output ./recognized.txt \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 
 apple notes attachments recognized-text index \
@@ -1192,7 +1196,7 @@ apple notes attachments recognized-text index \
 apple notes attachments recognized-text index \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
-  --allow-persistent-action \
+  --allow-write --allow-persistent-action \
   --json
 ```
 
@@ -1230,7 +1234,7 @@ apple notes attachments markup inspect \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --output ./Attachment.markupdata \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 
 apple notes attachments markup edit \
@@ -1244,7 +1248,7 @@ apple notes attachments markup edit \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --file ./Attachment.markupdata \
-  --json
+  --allow-write --json
 ```
 
 Without `--output`, the command reports whether private
@@ -1271,7 +1275,7 @@ boundaries return structured no-implementation-call refusal metadata.
 
 ```bash
 apple notes attachments image description get --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments image description set --id NOTE_ID --attachment ATTACHMENT_ID --description DESCRIPTION --json
+apple notes attachments image description set --id NOTE_ID --attachment ATTACHMENT_ID --description DESCRIPTION --allow-write --json
 ```
 
 The image description commands operate on one inline image-family attachment.
@@ -1283,8 +1287,8 @@ Image crop and rotate are direct private media mutations for one selected
 photo/image attachment:
 
 ```bash
-apple notes attachments image crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.10,0.10 --top-right 0.90,0.10 --bottom-right 0.90,0.90 --bottom-left 0.10,0.90 --json
-apple notes attachments image rotate --id NOTE_ID --attachment ATTACHMENT_ID --direction right --json
+apple notes attachments image crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.10,0.10 --top-right 0.90,0.10 --bottom-right 0.90,0.90 --bottom-left 0.10,0.90 --allow-write --json
+apple notes attachments image rotate --id NOTE_ID --attachment ATTACHMENT_ID --direction right --allow-write --json
 ```
 
 The commands read private image bytes, apply an axis-aligned normalized crop or
@@ -1323,13 +1327,13 @@ apple notes attachments audio rename \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --name "Team recording.m4a" \
-  --json
+  --allow-write --json
 
 apple notes attachments audio save \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --output ./Team.m4a \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 
 apple notes attachments audio delete \
@@ -1370,7 +1374,7 @@ apple notes attachments audio transcript \
   --attachment ATTACHMENT_ID \
   --content summary \
   --output ./Summary.txt \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 ```
 
@@ -1392,7 +1396,7 @@ apple notes attachments audio copy-transcript \
   --id NOTE_ID \
   --attachment ATTACHMENT_ID \
   --target TARGET_NOTE_ID \
-  --json
+  --allow-write --json
 
 apple notes attachments audio copy-transcript \
   --id NOTE_ID \
@@ -1414,7 +1418,7 @@ apple notes attachments audio copy-transcript \
   --attachment ATTACHMENT_ID \
   --scope clipboard \
   --content transcript \
-  --allow-persistent-action \
+  --allow-write --allow-persistent-action \
   --json
 ```
 
@@ -1470,7 +1474,7 @@ Rotate one existing scanned-document attachment in an editable visible note:
 
 ```bash
 apple notes attachments scan rotate --id NOTE_ID --attachment ATTACHMENT_ID --by 90 --dry-run --json
-apple notes attachments scan rotate --id NOTE_ID --attachment ATTACHMENT_ID --direction right --json
+apple notes attachments scan rotate --id NOTE_ID --attachment ATTACHMENT_ID --direction right --allow-write --json
 ```
 
 The command accepts `--by -270|-180|-90|90|180|270` or `--direction
@@ -1485,7 +1489,7 @@ Crop one existing scanned-document attachment in an editable visible note:
 
 ```bash
 apple notes attachments scan crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.05,0.05 --top-right 0.95,0.05 --bottom-right 0.95,0.95 --bottom-left 0.05,0.95 --dry-run --json
-apple notes attachments scan crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.10,0.12 --top-right 0.91,0.10 --bottom-right 0.88,0.93 --bottom-left 0.08,0.90 --json
+apple notes attachments scan crop --id NOTE_ID --attachment ATTACHMENT_ID --top-left 0.10,0.12 --top-right 0.91,0.10 --bottom-right 0.88,0.93 --bottom-left 0.08,0.90 --allow-write --json
 ```
 
 Crop points are normalized `x,y` values from 0 through 1 in the scanned-document
@@ -1501,7 +1505,7 @@ Apply a filter to one existing scanned-document attachment in an editable visibl
 
 ```bash
 apple notes attachments scan filter --id NOTE_ID --attachment ATTACHMENT_ID --style grayscale --dry-run --json
-apple notes attachments scan filter --id NOTE_ID --attachment ATTACHMENT_ID --style black-and-white --json
+apple notes attachments scan filter --id NOTE_ID --attachment ATTACHMENT_ID --style black-and-white --allow-write --json
 ```
 
 The command accepts `--style color|grayscale|black-and-white|photo`. It uses
@@ -1515,7 +1519,7 @@ Move or delete one page in an existing scanned-document attachment:
 
 ```bash
 apple notes attachments scan page move --id NOTE_ID --attachment ATTACHMENT_ID --from 1 --to 3 --dry-run --json
-apple notes attachments scan page delete --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 2 --json
+apple notes attachments scan page delete --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 2 --allow-write --json
 ```
 
 Page numbers are 1-based. Page move uses the private
@@ -1530,8 +1534,8 @@ Crop, rotate, move, or delete one page in an existing ordinary PDF attachment:
 ```bash
 apple notes attachments pdf crop --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 1 --top-left 0.10,0.10 --top-right 0.90,0.10 --bottom-right 0.90,0.85 --bottom-left 0.10,0.85 --dry-run --json
 apple notes attachments pdf page rotate --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 1 --by 90 --dry-run --json
-apple notes attachments pdf page move --id NOTE_ID --attachment ATTACHMENT_ID --from 1 --to 3 --json
-apple notes attachments pdf page delete --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 2 --json
+apple notes attachments pdf page move --id NOTE_ID --attachment ATTACHMENT_ID --from 1 --to 3 --allow-write --json
+apple notes attachments pdf page delete --id NOTE_ID --attachment ATTACHMENT_ID --ordinal 2 --allow-write --json
 ```
 
 Page numbers are 1-based. PDF crop takes an axis-aligned normalized crop
@@ -1558,23 +1562,23 @@ PDF content editing and transcript text editing are rejected as current Apple
 Notes product non-capabilities:
 
 ```bash
-apple notes attachments scan capture --id NOTE_ID --json
-apple notes attachments pdf edit --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments markup add-shape --id NOTE_ID --attachment ATTACHMENT_ID --shape SHAPE --json
-apple notes attachments markup add-text --id NOTE_ID --attachment ATTACHMENT_ID --text TEXT --json
-apple notes attachments markup add-signature --id NOTE_ID --attachment ATTACHMENT_ID --signature SIGNATURE --json
-apple notes attachments markup highlight --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments markup sketch --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments markup draw --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments markup shape-style --id NOTE_ID --attachment ATTACHMENT_ID --style STYLE --json
-apple notes attachments markup border-color --id NOTE_ID --attachment ATTACHMENT_ID --color COLOR --json
-apple notes attachments markup fill-color --id NOTE_ID --attachment ATTACHMENT_ID --color COLOR --json
-apple notes attachments markup text-style --id NOTE_ID --attachment ATTACHMENT_ID --style STYLE --json
-apple notes attachments markup annotate --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments audio record --id NOTE_ID --json
-apple notes attachments audio transcribe --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments audio edit --id NOTE_ID --attachment ATTACHMENT_ID --json
-apple notes attachments audio edit-transcript --id NOTE_ID --attachment ATTACHMENT_ID --json
+apple notes attachments scan capture --id NOTE_ID --dry-run --json
+apple notes attachments pdf edit --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments markup add-shape --id NOTE_ID --attachment ATTACHMENT_ID --shape SHAPE --dry-run --json
+apple notes attachments markup add-text --id NOTE_ID --attachment ATTACHMENT_ID --text TEXT --dry-run --json
+apple notes attachments markup add-signature --id NOTE_ID --attachment ATTACHMENT_ID --signature SIGNATURE --dry-run --json
+apple notes attachments markup highlight --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments markup sketch --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments markup draw --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments markup shape-style --id NOTE_ID --attachment ATTACHMENT_ID --style STYLE --dry-run --json
+apple notes attachments markup border-color --id NOTE_ID --attachment ATTACHMENT_ID --color COLOR --dry-run --json
+apple notes attachments markup fill-color --id NOTE_ID --attachment ATTACHMENT_ID --color COLOR --dry-run --json
+apple notes attachments markup text-style --id NOTE_ID --attachment ATTACHMENT_ID --style STYLE --dry-run --json
+apple notes attachments markup annotate --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments audio record --id NOTE_ID --dry-run --json
+apple notes attachments audio transcribe --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments audio edit --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
+apple notes attachments audio edit-transcript --id NOTE_ID --attachment ATTACHMENT_ID --dry-run --json
 ```
 
 These commands validate the required selectors, then return
@@ -1626,7 +1630,7 @@ apple notes export pdf \
 apple notes export pdf \
   --id NOTE_ID \
   --output ./Note.pdf \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 ```
 
@@ -1652,7 +1656,7 @@ apple notes print \
 apple notes print \
   --id NOTE_ID \
   --printer PRINTER_NAME \
-  --allow-external-dispatch \
+  --allow-write --allow-external-dispatch \
   --json
 ```
 
@@ -1678,7 +1682,7 @@ apple notes export markdown \
 apple notes export markdown \
   --id NOTE_ID \
   --output ./Note.md \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 ```
 
@@ -1697,7 +1701,7 @@ apple notes export markdown \
   --id NOTE_ID \
   --output ./Note.mdpkg \
   --include-attachments \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 ```
 
@@ -1734,14 +1738,14 @@ apple notes export html \
 apple notes export html \
   --id NOTE_ID \
   --output ./Note.html \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 
 apple notes export html \
   --id NOTE_ID \
   --output ./Note.htmlpkg \
   --include-attachments \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 ```
 
@@ -1770,7 +1774,7 @@ apple notes export rtf \
 apple notes export rtf \
   --id NOTE_ID \
   --output ./Note.rtf \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 ```
 
@@ -1797,7 +1801,7 @@ apple notes export rtfd \
 apple notes export rtfd \
   --id NOTE_ID \
   --output ./Note.rtfd \
-  --allow-artifact-action \
+  --allow-write --allow-artifact-action \
   --json
 ```
 
@@ -1874,7 +1878,7 @@ apple notes links add \
 apple notes links add \
   --id NOTE_ID \
   --url https://example.com/brief \
-  --json
+  --allow-write --json
 ```
 
 The command adds one `http` or `https` link to one editable visible note.
@@ -1888,7 +1892,7 @@ apple notes links add \
   --paragraph PARAGRAPH_ID_SHA256 \
   --text "Project brief" \
   --occurrence 1 \
-  --json
+  --allow-write --json
 ```
 
 Selected-text mode is also available on `links add-app` and `links add-file`.
@@ -1909,7 +1913,7 @@ apple notes links add-app \
 apple notes links add-app \
   --id NOTE_ID \
   --url podcasts://episode/ID \
-  --json
+  --allow-write --json
 ```
 
 The command records URL SHA-256, scheme, and host hash in dry-run output and
@@ -1931,7 +1935,7 @@ apple notes links add-file \
 apple notes links add-file \
   --id NOTE_ID \
   --file ./Brief.pdf \
-  --json
+  --allow-write --json
 ```
 
 The command records file URL SHA-256, path SHA-256, source kind, and scheme in
@@ -1952,19 +1956,19 @@ apple notes links add-note \
 apple notes links add-note \
   --id SOURCE_NOTE_ID \
   --target TARGET_NOTE_ID \
-  --json
+  --allow-write --json
 
 apple notes links add-note \
   --id SOURCE_NOTE_ID \
   --target TARGET_NOTE_ID \
   --text "Display text" \
-  --json
+  --allow-write --json
 
 apple notes links add-note \
   --id SOURCE_NOTE_ID \
   --target TARGET_NOTE_ID \
   --use-note-title \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies link metadata readback, note-link kind, source note
@@ -1996,7 +2000,7 @@ apple notes links add-paragraph \
   --id SOURCE_NOTE_ID \
   --target TARGET_NOTE_ID \
   --paragraph PARAGRAPH_ID_SHA256 \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies paragraph-link metadata readback, source note readback,
@@ -2020,21 +2024,21 @@ apple notes links update-note \
   --id SOURCE_NOTE_ID \
   --link LINK_ID \
   --target TARGET_NOTE_ID \
-  --json
+  --allow-write --json
 
 apple notes links update-note \
   --id SOURCE_NOTE_ID \
   --link LINK_ID \
   --target TARGET_NOTE_ID \
   --text "Display text" \
-  --json
+  --allow-write --json
 
 apple notes links update-note \
   --id SOURCE_NOTE_ID \
   --link LINK_ID \
   --target TARGET_NOTE_ID \
   --use-note-title \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies selected note-link metadata readback, selected-link identity
@@ -2070,7 +2074,7 @@ apple notes links update-paragraph \
   --link LINK_ID \
   --target TARGET_NOTE_ID \
   --paragraph PARAGRAPH_ID_SHA256 \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies selected paragraph-link metadata readback, selected-link
@@ -2097,7 +2101,7 @@ apple notes links update \
   --id NOTE_ID \
   --link LINK_ID \
   --url https://example.com/revised \
-  --json
+  --allow-write --json
 ```
 
 Only `http` and `https` URL links can be updated by this command. Execution
@@ -2122,7 +2126,7 @@ apple notes links update-app \
   --id NOTE_ID \
   --link LINK_ID \
   --url podcasts://episode/NEW_ID \
-  --json
+  --allow-write --json
 ```
 
 The command records old/new URL hashes, scheme, and host hash only. Execution
@@ -2148,7 +2152,7 @@ apple notes links update-file \
   --id NOTE_ID \
   --link LINK_ID \
   --file ./NewBrief.pdf \
-  --json
+  --allow-write --json
 ```
 
 The command records old/new URL hashes, path hash, source kind, and scheme
@@ -2173,7 +2177,7 @@ apple notes links remove-paragraph \
 apple notes links remove-paragraph \
   --id NOTE_ID \
   --link LINK_ID \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies link metadata absence, paragraph-link kind, selected-link
@@ -2194,7 +2198,7 @@ apple notes links remove-note \
 apple notes links remove-note \
   --id NOTE_ID \
   --link LINK_ID \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies link metadata absence, note-link kind, selected-link
@@ -2215,7 +2219,7 @@ apple notes links remove \
 apple notes links remove \
   --id NOTE_ID \
   --link LINK_ID \
-  --json
+  --allow-write --json
 ```
 
 Only `http` and `https` URL links are supported for web URL removal. File URL
@@ -2240,7 +2244,7 @@ apple notes links remove-file \
 apple notes links remove-file \
   --id NOTE_ID \
   --link LINK_ID \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies link metadata absence, file URL scheme, selected-link
@@ -2260,7 +2264,7 @@ apple notes links remove-app \
 apple notes links remove-app \
   --id NOTE_ID \
   --link LINK_ID \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies link metadata absence, app-link kind, selected-link
@@ -2387,30 +2391,30 @@ by privacy-safe selectors:
 
 ```bash
 apple notes body table list --id NOTE_ID --json
-apple notes body table create --id NOTE_ID --text $'A\tB\n1\t2' --json
-apple notes body table import --id NOTE_ID --file Imported.csv --format csv --json
-apple notes body table update --id NOTE_ID --ordinal 1 --row 2 --column 1 --text "Updated" --json
-apple notes body table convert-to-text --id NOTE_ID --ordinal 1 --json
-apple notes body table convert-from-text --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --json
-apple notes body table copy --id SOURCE_NOTE_ID --ordinal 1 --target TARGET_NOTE_ID --json
-apple notes body table rows insert --id NOTE_ID --ordinal 1 --index 2 --count 1 --json
-apple notes body table rows delete --id NOTE_ID --ordinal 1 --index 2 --json
-apple notes body table rows move --id NOTE_ID --ordinal 1 --index 1 --to 2 --json
-apple notes body table rows copy --id NOTE_ID --ordinal 1 --index 1 --to 2 --json
-apple notes body table rows clear --id NOTE_ID --ordinal 1 --index 1 --json
-apple notes body table columns insert --id NOTE_ID --ordinal 1 --index 2 --count 1 --json
-apple notes body table columns delete --id NOTE_ID --ordinal 1 --index 2 --json
-apple notes body table columns move --id NOTE_ID --ordinal 1 --index 1 --to 2 --json
-apple notes body table columns copy --id NOTE_ID --ordinal 1 --index 1 --to 2 --json
-apple notes body table columns clear --id NOTE_ID --ordinal 1 --index 1 --json
-apple notes body table delete --id NOTE_ID --ordinal 1 --json
+apple notes body table create --id NOTE_ID --text $'A\tB\n1\t2' --allow-write --json
+apple notes body table import --id NOTE_ID --file Imported.csv --format csv --allow-write --json
+apple notes body table update --id NOTE_ID --ordinal 1 --row 2 --column 1 --text "Updated" --allow-write --json
+apple notes body table convert-to-text --id NOTE_ID --ordinal 1 --allow-write --json
+apple notes body table convert-from-text --id NOTE_ID --paragraph PARAGRAPH_ID_SHA256 --allow-write --json
+apple notes body table copy --id SOURCE_NOTE_ID --ordinal 1 --target TARGET_NOTE_ID --allow-write --json
+apple notes body table rows insert --id NOTE_ID --ordinal 1 --index 2 --count 1 --allow-write --json
+apple notes body table rows delete --id NOTE_ID --ordinal 1 --index 2 --allow-write --json
+apple notes body table rows move --id NOTE_ID --ordinal 1 --index 1 --to 2 --allow-write --json
+apple notes body table rows copy --id NOTE_ID --ordinal 1 --index 1 --to 2 --allow-write --json
+apple notes body table rows clear --id NOTE_ID --ordinal 1 --index 1 --allow-write --json
+apple notes body table columns insert --id NOTE_ID --ordinal 1 --index 2 --count 1 --allow-write --json
+apple notes body table columns delete --id NOTE_ID --ordinal 1 --index 2 --allow-write --json
+apple notes body table columns move --id NOTE_ID --ordinal 1 --index 1 --to 2 --allow-write --json
+apple notes body table columns copy --id NOTE_ID --ordinal 1 --index 1 --to 2 --allow-write --json
+apple notes body table columns clear --id NOTE_ID --ordinal 1 --index 1 --allow-write --json
+apple notes body table delete --id NOTE_ID --ordinal 1 --allow-write --json
 apple notes body math audit --json
 apple notes body math list --id NOTE_ID --json
-apple notes body math update --id NOTE_ID --ordinal 1 --text "4" --json
-apple notes body math insert --id NOTE_ID --text "2+2=" --json
-apple notes body math results --id NOTE_ID --mode insert --json
-apple notes body math variable set --id NOTE_ID --name x --value 2 --expression "x + 2" --json
-apple notes body math variable update --id NOTE_ID --definition-ordinal 2 --dependent-ordinal 3 --value 5 --json
+apple notes body math update --id NOTE_ID --ordinal 1 --text "4" --allow-write --json
+apple notes body math insert --id NOTE_ID --text "2+2=" --allow-write --json
+apple notes body math results --id NOTE_ID --mode insert --allow-write --json
+apple notes body math variable set --id NOTE_ID --name x --value 2 --expression "x + 2" --allow-write --json
+apple notes body math variable update --id NOTE_ID --definition-ordinal 2 --dependent-ordinal 3 --value 5 --allow-write --json
 apple notes body math verify-expression --text "2+2=" --json
 ```
 
@@ -2544,7 +2548,7 @@ apple notes body collapsible set \
   --id NOTE_ID \
   --paragraph PARAGRAPH_ID_SHA256 \
   --state expanded \
-  --json
+  --allow-write --json
 ```
 
 `--state` accepts `collapsed`, `expanded`, or `toggle`. Execution verifies note
@@ -2572,14 +2576,14 @@ apple notes body inline color \
   --paragraph PARAGRAPH_ID_SHA256 \
   --text "Important" \
   --color "#336699" \
-  --json
+  --allow-write --json
 
 apple notes body inline highlight \
   --id NOTE_ID \
   --ordinal 1 \
   --text "Important" \
   --color yellow \
-  --json
+  --allow-write --json
 
 apple notes body inline font \
   --id NOTE_ID \
@@ -2587,7 +2591,7 @@ apple notes body inline font \
   --text "Important" \
   --family FONT_FAMILY \
   --size 18 \
-  --json
+  --allow-write --json
 ```
 
 Supported inline formats are `bold`, `italic`, `underline`, and
@@ -2622,13 +2626,13 @@ apple notes body paragraph style \
   --id NOTE_ID \
   --ordinal 1 \
   --style body \
-  --json
+  --allow-write --json
 
 apple notes body paragraph style \
   --id NOTE_ID \
   --paragraph PARAGRAPH_ID_SHA256 \
   --style monostyled \
-  --json
+  --allow-write --json
 ```
 
 Supported styles are `title`, `heading`, `subheading`, `body`, and
@@ -2694,7 +2698,7 @@ apple notes body checklist add \
   --id NOTE_ID \
   --text "Review contract" \
   --checked \
-  --json
+  --allow-write --json
 ```
 
 Execution appends one checklist item and verifies note identity/title/folder/
@@ -2718,7 +2722,7 @@ apple notes body checklist set \
   --id NOTE_ID \
   --ordinal 2 \
   --state open \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies item-count preservation, checked/open count deltas, body hash
@@ -2738,7 +2742,7 @@ apple notes body checklist set-all \
 apple notes body checklist set-all \
   --id NOTE_ID \
   --state open \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies item-count preservation, all checked/open target counts, body
@@ -2757,7 +2761,7 @@ apple notes body checklist sort \
 
 apple notes body checklist sort \
   --id NOTE_ID \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies checked items read back after open items, open-item and
@@ -2781,7 +2785,7 @@ apple notes body checklist convert \
   --id NOTE_ID \
   --ordinal 3 \
   --state checked \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies the selected paragraph anchor existed before the write,
@@ -2809,7 +2813,7 @@ apple notes body checklist convert-range \
   --from-ordinal 3 \
   --to-ordinal 5 \
   --state checked \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies selected paragraph count, non-checklist-before/
@@ -2836,7 +2840,7 @@ apple notes body checklist reorder \
   --id NOTE_ID \
   --ordinal 2 \
   --to-ordinal 1 \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies note identity/title/folder/account preservation, checklist
@@ -2863,7 +2867,7 @@ apple notes body checklist indent \
   --id NOTE_ID \
   --ordinal 2 \
   --by -1 \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies note identity/title/folder/account preservation, checklist
@@ -2906,7 +2910,7 @@ apple notes body list convert \
   --id NOTE_ID \
   --ordinal 3 \
   --style dashed \
-  --json
+  --allow-write --json
 ```
 
 Execution rejects existing checklist and ordinary list paragraphs, verifies the
@@ -2947,7 +2951,7 @@ apple notes body list set-style \
   --id NOTE_ID \
   --ordinal 2 \
   --style numbered \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies ordinary-list selection, requested style readback, list
@@ -2972,7 +2976,7 @@ apple notes body list reorder \
   --id NOTE_ID \
   --ordinal 2 \
   --to-ordinal 1 \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies note identity/title/folder/account preservation, that the
@@ -2999,7 +3003,7 @@ apple notes body list indent \
   --id NOTE_ID \
   --ordinal 2 \
   --by -1 \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies note identity/title/folder/account preservation, that the
@@ -3023,7 +3027,7 @@ apple notes body list delete \
 apple notes body list delete \
   --id NOTE_ID \
   --ordinal 2 \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies note identity/title/folder/account preservation, that the
@@ -3048,7 +3052,7 @@ apple notes body list line-break \
 apple notes body checklist line-break \
   --id NOTE_ID \
   --ordinal 1 \
-  --json
+  --allow-write --json
 ```
 
 Execution inserts a single soft-return character through the private text
@@ -3086,7 +3090,7 @@ apple notes body list end \
 apple notes body checklist end \
   --id NOTE_ID \
   --ordinal 1 \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies target item preservation, created body paragraph readback,
@@ -3108,7 +3112,7 @@ apple notes body checklist delete \
 apple notes body checklist delete \
   --id NOTE_ID \
   --ordinal 2 \
-  --json
+  --allow-write --json
 ```
 
 Execution verifies note identity/title/folder/account preservation, target
@@ -3155,10 +3159,10 @@ apple notes state lockability --id NOTE_ID --json
 apple notes state participants --id NOTE_ID --json
 apple notes state participants --folder FOLDER --json
 apple notes state participants --id NOTE_ID --output ./participants.json --dry-run --json
-apple notes state participants --id NOTE_ID --output ./participants.json --allow-artifact-action --json
+apple notes state participants --id NOTE_ID --output ./participants.json --allow-write --allow-artifact-action --json
 apple notes state activity --id NOTE_ID --json
 apple notes state activity --id NOTE_ID --output ./activity.json --dry-run --json
-apple notes state activity --id NOTE_ID --output ./activity.json --allow-artifact-action --json
+apple notes state activity --id NOTE_ID --output ./activity.json --allow-write --allow-artifact-action --json
 ```
 
 Audit the current Apple sharing and collaboration workflow surface without
@@ -3224,8 +3228,8 @@ printing locked content:
 
 ```bash
 apple notes state close-locked --dry-run --json
-apple notes state close-locked --allow-persistent-action --json
-apple notes state close-locked --account ACCOUNT_ID --allow-persistent-action --json
+apple notes state close-locked --allow-write --allow-persistent-action --json
+apple notes state close-locked --account ACCOUNT_ID --allow-write --allow-persistent-action --json
 ```
 
 `state close-locked` calls private
@@ -3239,7 +3243,7 @@ Insert one semantic participant mention in an already shared editable note:
 
 ```bash
 apple notes state mention --id NOTE_ID --target PARTICIPANT_ID --dry-run --json
-apple notes state mention --id NOTE_ID --target PARTICIPANT_ID --text TEXT --allow-persistent-action --json
+apple notes state mention --id NOTE_ID --target PARTICIPANT_ID --text TEXT --allow-write --allow-persistent-action --json
 ```
 
 `state mention` resolves `--target` against existing private participant
@@ -3254,9 +3258,9 @@ folder:
 
 ```bash
 apple notes state set-permission --id NOTE_ID --target PARTICIPANT_ID --scope read-only --dry-run --json
-apple notes state set-permission --id NOTE_ID --target PARTICIPANT_ID --scope read-write --allow-persistent-action --json
+apple notes state set-permission --id NOTE_ID --target PARTICIPANT_ID --scope read-write --allow-write --allow-persistent-action --json
 apple notes state set-permission --folder FOLDER --target PARTICIPANT_ID --scope read-only --dry-run --json
-apple notes state folder-permission --folder FOLDER --target PARTICIPANT_ID --scope read-write --allow-persistent-action --json
+apple notes state folder-permission --folder FOLDER --target PARTICIPANT_ID --scope read-write --allow-write --allow-persistent-action --json
 ```
 
 `state set-permission` resolves `--target` against existing private participant
@@ -3271,9 +3275,9 @@ Change who can access one already shared note or folder:
 
 ```bash
 apple notes state share --id NOTE_ID --scope invited-only --dry-run --json
-apple notes state share --id NOTE_ID --scope anyone-with-link --allow-persistent-action --json
+apple notes state share --id NOTE_ID --scope anyone-with-link --allow-write --allow-persistent-action --json
 apple notes state share --folder FOLDER --scope invited-only --dry-run --json
-apple notes state share --folder FOLDER --scope anyone-with-link --allow-persistent-action --json
+apple notes state share --folder FOLDER --scope anyone-with-link --allow-write --allow-persistent-action --json
 ```
 
 Without `--target`, `state share` changes only the existing share's access
@@ -3290,9 +3294,9 @@ or folder:
 
 ```bash
 apple notes state allow-invites --id NOTE_ID --enabled false --dry-run --json
-apple notes state allow-invites --id NOTE_ID --enabled true --allow-persistent-action --json
+apple notes state allow-invites --id NOTE_ID --enabled true --allow-write --allow-persistent-action --json
 apple notes state allow-invites --folder FOLDER --enabled false --dry-run --json
-apple notes state allow-invites --folder FOLDER --enabled true --allow-persistent-action --json
+apple notes state allow-invites --folder FOLDER --enabled true --allow-write --allow-persistent-action --json
 ```
 
 `state allow-invites` mutates private `CKShareParticipant.role` values for the
@@ -3308,7 +3312,7 @@ shared note:
 
 ```bash
 apple notes state remove-participant --id NOTE_ID --target PARTICIPANT_ID --dry-run --json
-apple notes state remove-participant --id NOTE_ID --target PARTICIPANT_ID --allow-persistent-action --json
+apple notes state remove-participant --id NOTE_ID --target PARTICIPANT_ID --allow-write --allow-persistent-action --json
 ```
 
 `state remove-participant` resolves `--target` against existing private
@@ -3322,9 +3326,9 @@ Remove yourself from one already shared note or folder:
 
 ```bash
 apple notes state remove-self --id NOTE_ID --dry-run --json
-apple notes state remove-self --id NOTE_ID --allow-destructive-selection --allow-persistent-action --json
+apple notes state remove-self --id NOTE_ID --allow-write --allow-destructive-selection --allow-persistent-action --json
 apple notes state remove-self --folder FOLDER --dry-run --json
-apple notes state remove-self --folder FOLDER --allow-destructive-selection --allow-persistent-action --json
+apple notes state remove-self --folder FOLDER --allow-write --allow-destructive-selection --allow-persistent-action --json
 ```
 
 `state remove-self` resolves the current user participant through private share
@@ -3340,9 +3344,9 @@ Stop sharing one already shared note or folder:
 
 ```bash
 apple notes state stop-sharing --id NOTE_ID --dry-run --json
-apple notes state stop-sharing --id NOTE_ID --allow-destructive-selection --allow-persistent-action --json
+apple notes state stop-sharing --id NOTE_ID --allow-write --allow-destructive-selection --allow-persistent-action --json
 apple notes state stop-sharing --folder FOLDER --dry-run --json
-apple notes state stop-sharing --folder FOLDER --allow-destructive-selection --allow-persistent-action --json
+apple notes state stop-sharing --folder FOLDER --allow-write --allow-destructive-selection --allow-persistent-action --json
 ```
 
 `state stop-sharing` calls private
@@ -3358,9 +3362,9 @@ Lock or remove locked-note protection for eligible notes:
 
 ```bash
 apple notes state lock --id NOTE_ID --dry-run --json
-apple notes state lock --id NOTE_ID --allow-persistent-action --json
+apple notes state lock --id NOTE_ID --allow-write --allow-persistent-action --json
 apple notes state remove-lock --id NOTE_ID --dry-run --json
-apple notes state remove-lock --id NOTE_ID --allow-persistent-action --json
+apple notes state remove-lock --id NOTE_ID --allow-write --allow-persistent-action --json
 ```
 
 `state lock` adds locked-note protection to one eligible
@@ -3375,9 +3379,9 @@ Unlock one password-protected note for the current Notes session:
 
 ```bash
 apple notes state unlock --id NOTE_ID --passphrase-stdin --dry-run --json
-apple notes state unlock --id NOTE_ID --passphrase-stdin --allow-persistent-action --json
-apple notes state unlock --id NOTE_ID --passphrase-env NOTES_PASSPHRASE --allow-persistent-action --json
-apple notes state unlock --id NOTE_ID --passphrase-file ./passphrase.txt --allow-persistent-action --json
+apple notes state unlock --id NOTE_ID --passphrase-stdin --allow-write --allow-persistent-action --json
+apple notes state unlock --id NOTE_ID --passphrase-env NOTES_PASSPHRASE --allow-write --allow-persistent-action --json
+apple notes state unlock --id NOTE_ID --passphrase-file ./passphrase.txt --allow-write --allow-persistent-action --json
 ```
 
 `state unlock` calls private
@@ -3395,7 +3399,7 @@ in the current Notes session:
 
 ```bash
 apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --dry-run --json
-apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --allow-artifact-action --json
+apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --allow-write --allow-artifact-action --json
 ```
 
 Export the text content of a password-protected note by authenticating in the
@@ -3403,9 +3407,9 @@ same command:
 
 ```bash
 apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --passphrase-stdin --dry-run --json
-apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --passphrase-stdin --allow-artifact-action --allow-persistent-action --json
-apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --passphrase-env NOTES_PASSPHRASE --allow-artifact-action --allow-persistent-action --json
-apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --passphrase-file ./passphrase.txt --allow-artifact-action --allow-persistent-action --json
+apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --passphrase-stdin --allow-write --allow-artifact-action --allow-persistent-action --json
+apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --passphrase-env NOTES_PASSPHRASE --allow-write --allow-artifact-action --allow-persistent-action --json
+apple notes state export-locked-content --id NOTE_ID --output ./locked.txt --passphrase-file ./passphrase.txt --allow-write --allow-artifact-action --allow-persistent-action --json
 ```
 
 `state export-locked-content` accepts at most one passphrase source. With no
@@ -3426,7 +3430,7 @@ The locked-password mutation command that still needs private mutation proof is
 present as an explicit gated refusal surface:
 
 ```bash
-apple notes state change-password --account ACCOUNT_ID --json
+apple notes state change-password --account ACCOUNT_ID --dry-run --json
 ```
 
 This command currently returns `unsupported_operation` with future gated
@@ -3438,9 +3442,9 @@ Share participant operations are supported separately through private Notes
 collaboration and CloudKit participant paths:
 
 ```bash
-apple notes state share --id NOTE_ID --target PARTICIPANT_ID --scope read-only --allow-persistent-action --json
-apple notes state share-folder --folder FOLDER --target PARTICIPANT_ID --scope read-write --allow-persistent-action --json
-apple notes state invite --id NOTE_ID --target PARTICIPANT_ID --allow-persistent-action --json
+apple notes state share --id NOTE_ID --target PARTICIPANT_ID --scope read-only --allow-write --allow-persistent-action --json
+apple notes state share-folder --folder FOLDER --target PARTICIPANT_ID --scope read-write --allow-write --allow-persistent-action --json
+apple notes state invite --id NOTE_ID --target PARTICIPANT_ID --allow-write --allow-persistent-action --json
 ```
 
 Those commands return only target, participant, share, permission, count, and
@@ -3457,10 +3461,10 @@ folder:
 
 ```bash
 apple notes state copy-link --id NOTE_ID --dry-run --json
-apple notes state copy-link --id NOTE_ID --allow-persistent-action --json
-apple notes state copy-link --folder FOLDER --allow-persistent-action --json
+apple notes state copy-link --id NOTE_ID --allow-write --allow-persistent-action --json
+apple notes state copy-link --folder FOLDER --allow-write --allow-persistent-action --json
 apple notes state copy-link --folder FOLDER --output ./shared-link.txt --dry-run --json
-apple notes state copy-link --folder FOLDER --output ./shared-link.txt --allow-artifact-action --json
+apple notes state copy-link --folder FOLDER --output ./shared-link.txt --allow-write --allow-artifact-action --json
 ```
 
 Execution reads the existing private share URL and writes it to the system
@@ -3478,7 +3482,7 @@ Read participant/access metadata for an already shared note or folder:
 apple notes state participants --id NOTE_ID --json
 apple notes state participants --folder FOLDER --json
 apple notes state participants --id NOTE_ID --output ./participants.json --dry-run --json
-apple notes state participants --id NOTE_ID --output ./participants.json --allow-artifact-action --json
+apple notes state participants --id NOTE_ID --output ./participants.json --allow-write --allow-artifact-action --json
 ```
 
 The command is read-only unless `--output` is provided. JSON output returns
@@ -3497,7 +3501,7 @@ preference mutation:
 
 ```bash
 apple notes state hide-alerts --id NOTE_ID --enabled true --dry-run --json
-apple notes state hide-alerts --id NOTE_ID --enabled true --allow-persistent-action --json
+apple notes state hide-alerts --id NOTE_ID --enabled true --allow-write --allow-persistent-action --json
 ```
 
 Execution requires a shared note and private recordID readback. The result
@@ -3512,45 +3516,45 @@ settings have explicit accounting or boundary commands:
 apple notes settings audit --json
 apple notes settings read --account ACCOUNT_ID --json
 apple notes settings sort --by date-edited --dry-run --json
-apple notes settings sort --by date-edited --allow-persistent-action --json
+apple notes settings sort --by date-edited --allow-write --allow-persistent-action --json
 apple notes settings new-note-style --style heading --dry-run --json
-apple notes settings new-note-style --style heading --allow-persistent-action --json
+apple notes settings new-note-style --style heading --allow-write --allow-persistent-action --json
 apple notes settings default-account --account ACCOUNT_ID --dry-run --json
-apple notes settings default-account --account ACCOUNT_ID --allow-persistent-action --json
+apple notes settings default-account --account ACCOUNT_ID --allow-write --allow-persistent-action --json
 apple notes settings group-by-date --enabled true --dry-run --json
-apple notes settings group-by-date --enabled true --allow-persistent-action --json
-apple notes settings group-by-date --scope default --enabled true --allow-persistent-action --json
-apple notes settings group-by-date --scope query --enabled false --allow-persistent-action --json
+apple notes settings group-by-date --enabled true --allow-write --allow-persistent-action --json
+apple notes settings group-by-date --scope default --enabled true --allow-write --allow-persistent-action --json
+apple notes settings group-by-date --scope query --enabled false --allow-write --allow-persistent-action --json
 apple notes settings quick-note-resume --enabled false --dry-run --json
-apple notes settings quick-note-resume --enabled false --allow-persistent-action --json
+apple notes settings quick-note-resume --enabled false --allow-write --allow-persistent-action --json
 apple notes settings checklist-sort --enabled true --dry-run --json
-apple notes settings checklist-sort --enabled true --allow-persistent-action --json
+apple notes settings checklist-sort --enabled true --allow-write --allow-persistent-action --json
 apple notes settings mention-notifications --enabled false --dry-run --json
-apple notes settings mention-notifications --enabled false --allow-persistent-action --json
+apple notes settings mention-notifications --enabled false --allow-write --allow-persistent-action --json
 apple notes settings text-size --size 18 --dry-run --json
-apple notes settings text-size --size 18 --allow-persistent-action --json
+apple notes settings text-size --size 18 --allow-write --allow-persistent-action --json
 apple notes settings touch-id --enabled true --account ACCOUNT_ID --dry-run --json
-apple notes settings touch-id --enabled true --account ACCOUNT_ID --allow-persistent-action --json
+apple notes settings touch-id --enabled true --account ACCOUNT_ID --allow-write --allow-persistent-action --json
 apple notes settings on-my-mac --enabled true --dry-run --json
-apple notes settings on-my-mac --enabled true --allow-persistent-action --json
+apple notes settings on-my-mac --enabled true --allow-write --allow-persistent-action --json
 apple notes settings locked-notes --account ACCOUNT_ID --scope custom --passphrase-stdin --dry-run --json
-apple notes settings locked-notes --account ACCOUNT_ID --scope custom --passphrase-stdin --hint HINT --allow-persistent-action --json
-apple notes settings locked-notes --account ACCOUNT_ID --scope custom --passphrase-env NOTES_PASSPHRASE --allow-persistent-action --json
-apple notes settings locked-notes --account ACCOUNT_ID --scope custom --passphrase-file ./passphrase.txt --allow-persistent-action --json
-apple notes settings locked-notes --account ACCOUNT_ID --scope login-password --json
+apple notes settings locked-notes --account ACCOUNT_ID --scope custom --passphrase-stdin --hint HINT --allow-write --allow-persistent-action --json
+apple notes settings locked-notes --account ACCOUNT_ID --scope custom --passphrase-env NOTES_PASSPHRASE --allow-write --allow-persistent-action --json
+apple notes settings locked-notes --account ACCOUNT_ID --scope custom --passphrase-file ./passphrase.txt --allow-write --allow-persistent-action --json
+apple notes settings locked-notes --account ACCOUNT_ID --scope login-password --allow-write --allow-persistent-action --json
 apple notes settings change-password --account ACCOUNT_ID --old-passphrase-env OLD_NOTES_PASSPHRASE --new-passphrase-env NEW_NOTES_PASSPHRASE --dry-run --json
-apple notes settings change-password --account ACCOUNT_ID --old-passphrase-env OLD_NOTES_PASSPHRASE --new-passphrase-env NEW_NOTES_PASSPHRASE --hint HINT --allow-persistent-action --json
-apple notes settings change-password --account ACCOUNT_ID --old-passphrase-file ./old-passphrase.txt --new-passphrase-file ./new-passphrase.txt --allow-persistent-action --json
-apple notes settings change-password --account ACCOUNT_ID --old-passphrase-stdin --new-passphrase-env NEW_NOTES_PASSPHRASE --allow-persistent-action --json
+apple notes settings change-password --account ACCOUNT_ID --old-passphrase-env OLD_NOTES_PASSPHRASE --new-passphrase-env NEW_NOTES_PASSPHRASE --hint HINT --allow-write --allow-persistent-action --json
+apple notes settings change-password --account ACCOUNT_ID --old-passphrase-file ./old-passphrase.txt --new-passphrase-file ./new-passphrase.txt --allow-write --allow-persistent-action --json
+apple notes settings change-password --account ACCOUNT_ID --old-passphrase-stdin --new-passphrase-env NEW_NOTES_PASSPHRASE --allow-write --allow-persistent-action --json
 apple notes settings reset-password --account ACCOUNT_ID --passphrase-stdin --dry-run --json
-apple notes settings reset-password --account ACCOUNT_ID --passphrase-stdin --hint HINT --allow-persistent-action --json
-apple notes settings reset-password --account ACCOUNT_ID --passphrase-env NOTES_PASSPHRASE --allow-persistent-action --json
-apple notes settings reset-password --account ACCOUNT_ID --passphrase-file ./passphrase.txt --allow-persistent-action --json
-apple notes settings view-layout --style gallery --json
-apple notes settings link-highlight-color --color purple --json
-apple notes settings notifications --account ACCOUNT_ID --json
-apple notes settings widgets --account ACCOUNT_ID --json
-apple notes settings password --account ACCOUNT_ID --json
+apple notes settings reset-password --account ACCOUNT_ID --passphrase-stdin --hint HINT --allow-write --allow-persistent-action --json
+apple notes settings reset-password --account ACCOUNT_ID --passphrase-env NOTES_PASSPHRASE --allow-write --allow-persistent-action --json
+apple notes settings reset-password --account ACCOUNT_ID --passphrase-file ./passphrase.txt --allow-write --allow-persistent-action --json
+apple notes settings view-layout --style gallery --dry-run --json
+apple notes settings link-highlight-color --color purple --dry-run --json
+apple notes settings notifications --account ACCOUNT_ID --dry-run --json
+apple notes settings widgets --account ACCOUNT_ID --dry-run --json
+apple notes settings password --account ACCOUNT_ID --dry-run --json
 ```
 
 `settings audit` accounts for the official Change Notes settings, Customize how
@@ -3640,11 +3644,11 @@ apple notes move --id NOTE_ID --folder FOLDER_ID --dry-run --json
 apple notes copy --id NOTE_ID --folder FOLDER_ID --dry-run --json
 apple notes restore --id NOTE_ID --folder FOLDER_ID --dry-run --json
 apple notes restore-all --folder FOLDER_ID --dry-run --json
-apple notes restore-all --folder FOLDER_ID --allow-destructive-selection --json
+apple notes restore-all --folder FOLDER_ID --allow-write --allow-destructive-selection --json
 apple notes purge --id NOTE_ID --dry-run --json
-apple notes purge --id NOTE_ID --allow-destructive-selection --json
+apple notes purge --id NOTE_ID --allow-write --allow-destructive-selection --json
 apple notes empty-trash --dry-run --json
-apple notes empty-trash --allow-destructive-selection --json
+apple notes empty-trash --allow-write --allow-destructive-selection --json
 apple notes pin --id NOTE_ID --dry-run --json
 apple notes unpin --id NOTE_ID --dry-run --json
 apple notes batch pin --ids NOTE_ID,NOTE_ID --dry-run --json
@@ -3652,7 +3656,7 @@ apple notes batch unpin --ids NOTE_ID,NOTE_ID --dry-run --json
 apple notes batch move --ids NOTE_ID,NOTE_ID --folder FOLDER_ID --dry-run --json
 apple notes batch copy --ids NOTE_ID,NOTE_ID --folder FOLDER_ID --dry-run --json
 apple notes batch delete --ids NOTE_ID,NOTE_ID --dry-run --json
-apple notes batch delete --ids NOTE_ID,NOTE_ID --allow-destructive-selection --json
+apple notes batch delete --ids NOTE_ID,NOTE_ID --allow-write --allow-destructive-selection --json
 apple notes folders create --name "Planning" --account ACCOUNT_ID --dry-run --json
 apple notes folders create --name "Planning" --parent FOLDER_ID --dry-run --json
 apple notes folders rename --folder FOLDER_ID --name "Projects" --dry-run --json
@@ -3660,7 +3664,7 @@ apple notes folders move --folder FOLDER_ID --parent PARENT_FOLDER_ID --dry-run 
 apple notes folders move --folder FOLDER_ID --account ACCOUNT_ID --dry-run --json
 apple notes folders delete --folder FOLDER_ID --dry-run --json
 apple notes folders purge --folder FOLDER_ID --dry-run --json
-apple notes folders purge --folder FOLDER_ID --allow-destructive-selection --json
+apple notes folders purge --folder FOLDER_ID --allow-write --allow-destructive-selection --json
 apple notes folders sort --folder FOLDER_ID --by date-edited --direction newest-first --dry-run --json
 apple notes folders date-headers --folder FOLDER_ID --enabled true --dry-run --json
 apple notes tags audit --json
@@ -3673,9 +3677,9 @@ apple notes tags convert-to-text --id NOTE_ID --tag Urgent --dry-run --json
 apple notes tags rename --tag Urgent --name Important --dry-run --json
 apple notes tags rename --tag Urgent --name Important --allow-merge --dry-run --json
 apple notes tags delete --tag Urgent --dry-run --json
-apple notes tags delete --tag Urgent --allow-destructive-selection --json
+apple notes tags delete --tag Urgent --allow-write --allow-destructive-selection --json
 apple notes tags delete --tags Urgent,Review --dry-run --json
-apple notes tags delete --tags Urgent,Review --allow-destructive-selection --json
+apple notes tags delete --tags Urgent,Review --allow-write --allow-destructive-selection --json
 apple notes delete --id NOTE_ID --dry-run --json
 ```
 
@@ -3953,7 +3957,7 @@ Open a visible note in Pages through the delegated RTFD handoff:
 ```bash
 apple notes open-in-pages \
   --id NOTE_ID \
-  --allow-external-dispatch \
+  --allow-write --allow-external-dispatch \
   --json
 ```
 

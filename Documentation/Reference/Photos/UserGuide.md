@@ -17,8 +17,15 @@ are alphabetical and remain present when no items match. Optional absent values
 are empty; string lists use comma-separated values within a quoted CSV cell.
 Use `--json` for typed values and arrays.
 
-Import/export and metadata mutation workflows use `DryRun` payloads or strong gates
-where command help requires them:
+Use `--dry-run` to preview supported operations. Imports, exports, metadata
+writes, and external actions such as running a hook require `--allow-write`
+and the command-specific risk flags. The CLI also requires both approvals
+for raw SQL, database grep, debug dumps and orphan diagnostics. MCP exposes
+only library listing and keyword searches.
+
+Photos uses local database snapshots. On normal completion or an error, the
+CLI closes the copy and removes its temporary directory. Force-quitting the
+process can leave a copy behind.
 
 ```bash
 apple photos exports export --library "$HOME/Pictures/Photos Library.photoslibrary" --destination ./export --dry-run --json

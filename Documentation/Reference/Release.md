@@ -1,5 +1,8 @@
 # Release
 
+This reference describes the upstream release process. For this fork, follow
+the [local source build](ReleaseGuide.md#build-from-source).
+
 Release status: packaging, archive acceptance and GitHub publication are
 implemented by [package-release](https://github.com/computer-mcp/apple-cli/blob/master/scripts/package-release),
 [verify-release](https://github.com/computer-mcp/apple-cli/blob/master/scripts/verify-release),

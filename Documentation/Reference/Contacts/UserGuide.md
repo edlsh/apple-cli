@@ -11,7 +11,10 @@ apple contacts duplicates --field email --json
 apple contacts groups list --json
 ```
 
-Import/export and contact mutations use the DryRun safety flow:
+Preview changes with `--dry-run`. Each contact or group change requires
+`--allow-write`, including deletion by explicit IDs. Export also requires
+`--allow-artifact-action`. Query-based deletion requires
+`--allow-destructive-selection`.
 
 ```bash
 apple contacts export --ids CONTACT_ID --output contacts.vcf --dry-run --json

@@ -31,8 +31,6 @@ and links to the target owner.
 | `calendar` | EventKit for calendar/event identity, reads, export planning, and mutations. | [Calendar](Calendar/Architecture.md) |
 | `reminders` | ReminderKit imports for production reads/writes plus read-only Reminders store inspection for enrichment, doctor output, and verification. | [Reminders](Reminders/Architecture.md) |
 | `contacts` | Contacts.framework for people, groups, labels, vCard import/export, and authorization. | [Contacts](Contacts/Architecture.md) |
-| `mail` | Mail.app structured scripting for accounts, mailboxes, messages, drafts, sends, and mailbox actions. | [Mail](Mail/Architecture.md) |
-| `messages` | Read-only Messages database inspection for reads; Messages.app structured send automation for sends. | [Messages](Messages/Architecture.md) |
 | `maps` | MapKit search/place IDs/routes/ETA, CoreLocation reverse geocoding, MapsSync saved reads and collection/member changes with native verification, and validated Maps URL external actions. | [Maps](Maps/Architecture.md) |
 | `finder` | FileManager/file-resource APIs, NSWorkspace/Finder-bound external actions, and file tag/resource metadata APIs. | [Finder](Finder/Architecture.md) |
 | `numbers` | File/package metadata, QuickLook export, and Numbers.app structured scripting for sheet/table/cell behavior. | [Numbers](Numbers/Architecture.md) |
@@ -44,8 +42,6 @@ and links to the target owner.
 | `print` | CUPS inspection and bounded `lp`/`cancel` subprocess actions. | [Print](Print/Architecture.md) |
 | `clipboard` | NSPasteboard. | [Clipboard](Clipboard/Architecture.md) |
 | `notifications` | Public UserNotifications callbacks, scoped collections and exact-ID removal/readback using the embedded CLI identity. | [Notifications](Notifications/Architecture.md) |
-| `intelligence` | Foundation plist APIs plus bounded subprocess calls for local eligibility/cache/service workflows. | [Intelligence](Intelligence/Architecture.md) |
-| `tcc` | TCC service catalog, read-only SQLite inspection, `tccutil`, public permission APIs, and gated private TCC.framework diagnostics. | [TCC](TCC/Architecture.md) |
 
 ## Related Documents
 

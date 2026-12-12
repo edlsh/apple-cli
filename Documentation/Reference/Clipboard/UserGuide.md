@@ -29,11 +29,12 @@ cap fails the read. Item limits report `truncated`; a type filter reports
 `filtered`. macOS may ask for pasteboard access according to the app's
 Paste from Other Apps setting.
 
-Preview a plain-text replacement:
+Preview a replacement with `--dry-run`. Each write or clear requires both
+`--allow-write` and `--allow-persistent-action`.
 
 ```bash
 apple clipboard write --text "hello" --dry-run --json
-apple clipboard write --text "hello" --allow-persistent-action --json
+apple clipboard write --text "hello" --allow-write --allow-persistent-action --json
 ```
 
 Add `--current-host-only` to either write command to keep its new contents
@@ -41,14 +42,14 @@ on this device:
 
 ```bash
 apple clipboard write --text "hello" --current-host-only \
-  --allow-persistent-action --json
+  --allow-write --allow-persistent-action --json
 ```
 
 An explicit `--text ""` writes an empty text item. `clear` removes all items:
 
 ```bash
 apple clipboard clear --dry-run --json
-apple clipboard clear --allow-persistent-action --json
+apple clipboard clear --allow-write --allow-persistent-action --json
 ```
 
 Save a complete typed snapshot, then preview or restore it:
@@ -56,7 +57,7 @@ Save a complete typed snapshot, then preview or restore it:
 ```bash
 apple clipboard items read --limit 500 --json > clipboard.json
 apple clipboard items write --input clipboard.json --dry-run --json
-apple clipboard items write --input clipboard.json --allow-persistent-action --json
+apple clipboard items write --input clipboard.json --allow-write --allow-persistent-action --json
 ```
 
 The input accepts the complete read envelope or a plain payload:
@@ -89,7 +90,7 @@ a stale replacement:
 
 ```bash
 apple clipboard items write --input clipboard.json \
-  --if-change-count 42 --allow-persistent-action --json
+  --if-change-count 42 --allow-write --allow-persistent-action --json
 ```
 
 Replace `42` with the observed counter. The precondition does not reserve the

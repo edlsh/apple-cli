@@ -19,8 +19,6 @@ Each target owns exactly one capability surface:
 - `calendar` owns Calendar.
 - `reminders` owns Reminders.
 - `contacts` owns Contacts.
-- `mail` owns Mail.
-- `messages` owns Messages.
 - `maps` owns Maps.
 - `finder` owns Finder/app-bound file workflows.
 - `numbers` owns Numbers.
@@ -34,14 +32,11 @@ Each target owns exactly one capability surface:
 - `print` owns local printing workflows.
 - `clipboard` owns pasteboard workflows.
 - `notifications` owns this tool's local notification output workflows.
-- `intelligence` owns Apple Intelligence workflows. Its current production line
-  is a Swift-owned local-cache enablement path.
-- `tcc` owns TCC diagnostics and explicit permission recovery workflows.
 
 The primary resource is omitted when it would repeat the target, such as
-`apple notes list`, `apple messages send`, and `apple clipboard read`.
+`apple notes list`, `apple reminders read`, and `apple clipboard read`.
 Secondary resources remain explicit, such as `apple calendar events list`,
-`apple contacts groups members`, and `apple mail messages read`.
+`apple contacts groups members`, and `apple print jobs list`.
 
 ## Constraints
 
@@ -49,8 +44,9 @@ Secondary resources remain explicit, such as `apple calendar events list`,
 - Permission failures must return structured errors in JSON mode.
 - Mutating commands require explicit operation names and safety rules.
 - Destructive defaults are not allowed.
-- Adapters must not introduce command behavior that the CLI target does not
-  expose.
+- The [MCP adapter](McpAdapterBoundary.md) exposes a subset of read operations
+  through individual tools. Clients supply named fields and cannot provide
+  command paths, arbitrary argument lists, or write authorization.
 - Shared conventions are CLI mechanics only. They must not introduce shared
   Apple app business models or cross-app CRUD abstractions.
 - Behavior must stay normalized to this envelope, exit-code, diagnostics,
@@ -88,11 +84,6 @@ Secondary resources remain explicit, such as `apple calendar events list`,
 - `contacts`: search/read, duplicate detection, group listing/member reads,
   vCard export/import, create/update/delete, explicit-ID bulk delete,
   query-bound delete, and group membership commands.
-- `mail`: accounts/mailboxes, message list/unread/search/read, bounded body
-  search, explicit body preview, reply/forward preview, draft/reply-draft/
-  forward-draft/send/move/archive/delete.
-- `messages`: conversations/messages search/read, iMessage send,
-  existing-chat conversation send, and explicit-recipient send-many.
 - `maps`: place search/read, saved favorite reads, collection lifecycle and existing
   member links, route calculation and ETA,
   coordinate-aware directions links, and open-in-Maps.
@@ -118,13 +109,6 @@ Secondary resources remain explicit, such as `apple calendar events list`,
 - `clipboard`: pasteboard read/type inspection and safety-gated write/clear.
 - `notifications`: local notification preview and safety-gated send for
   notifications created by this tool.
-- `intelligence`: support/doctor/verify plus risk-flag-gated local-cache
-  answer/comprehensive plist enablement, eligibility country cache rewrite,
-  `reset-cache` with optional kickstart, rollback, unlock, high-risk `lldb`
-  recompute, and optional LaunchDaemon service management.
-- `tcc`: service catalog, identity diagnostics, database info/digest and
-  records inspection, doctor mapping, access preflight/request, official reset,
-  and gated private database/framework diagnostics.
 
 ## Shared CLI Conventions
 
@@ -134,6 +118,8 @@ Every target uses the same mechanical conventions where practical:
 - `--pretty`: pretty-print JSON when `--json` is active.
 - `--verbose`: write additional diagnostics to stderr.
 - `--limit <n>`: cap list/search output. Targets may set stricter caps.
+- `--allow-write` authorizes a mutation or external action for this invocation
+  only. It does not replace target-specific risk flags or macOS permissions.
 - `--dry-run`: run parsing, normalization, target-local resolution, and
   validation for a mutating or external-action command, then stop before side
   effects and return a `DryRun` payload.
@@ -157,32 +143,32 @@ surfaces must use `--json`.
 
 CLI options and flags use role-based names:
 
-- An `option` carries a configuration value. It never authorizes risk by
-  itself. Examples: `--patch-scope`, `--state`, `--timeout`, `--root`.
-- A regular `flag` is a Boolean behavior switch. It is not a risk
-  acknowledgement by itself. Examples: `--verbose`, `--pretty`,
-  `--skip-lock`.
+- An `option` carries a configuration value such as `--id` or `--title`. It
+  never authorizes risk by itself.
+- A regular `flag` such as `--verbose` or `--pretty` is a Boolean behavior
+  switch. It does not acknowledge a risk.
 - A `risk flag` or `allow flag` explicitly acknowledges a named risk class.
-  It must use `--allow-<risk>` naming and describe the affected capability,
-  not the user's intent. Examples: `--allow-system-cache-write`,
-  `--allow-cache-reset`, `--allow-debug-attach`,
-  and `--allow-persistent-service`.
+  Use `--allow-<risk>` naming to describe the affected capability, as in
+  `--allow-artifact-action` and `--allow-external-dispatch`.
 - Avoid generic authorization names such as `--force`, `--yes`, or
   `--unsafe` as the primary safety mechanism for new commands.
 - `operation` names are stable semantic action names such as
-  `intelligence.enable` or `mail.send`. They are not raw command lines.
-- `DryRun` payloads describe the result of preview mode before side effects.
-  They are not authorization tokens and are not replayed during execution.
+  `calendars.create` or `calendars.delete`.
+- `DryRun` payloads describe the preview. The `requirements.allowFlags` array
+  includes `--allow-write` and any additional flags reported by the target.
+  Check the command help for risk flags that the preview omits.
+  Execution checks each invocation independently of previous previews.
 - `OperationResult` payloads describe completed execution. They are not
   previews, plans, or authorization data.
 
-Each mutation or external action must declare a target-local safety policy:
+All mutations and external actions require `--allow-write` to execute. The
+following policies describe additional requirements for each target.
 
 | Policy | Contract meaning |
 | --- | --- |
 | `readOnly` | Inspection, diagnosis, or verification. It rejects `--dry-run` and risk flags unless the target explicitly supports read preview. |
 | `boundedRead` | Read may expose large, private, or sensitive content. It requires explicit selectors, limits, byte caps, truncation metadata, or equivalent target-local controls. |
-| `ordinaryMutation` | Explicit single-object or explicitly addressed mutation. It supports `--dry-run`; real execution does not require a generic allow flag unless the target declares an extra risk. |
+| `ordinaryMutation` | Explicit single-object or explicitly addressed mutation. Use `--dry-run` to preview and `--allow-write` to execute. |
 | `destructiveSelection` | Query, bulk, cleanup, broad selection, delete, overwrite, or similar destructive selection. It supports `--dry-run`; real execution requires `--allow-destructive-selection` or a stronger target-specific allow flag. |
 | `externalDispatch` | Sends work to another app, system service, URL handler, print service, notification center, communication service, or external process. It supports `--dry-run`; real execution requires `--allow-external-dispatch` or a stronger target-specific allow flag. |
 | `riskBoundSystemAction` | Mutates local system-domain state, security state, services, caches, or private/protected OS surfaces. It supports `--dry-run` where the target can resolve up to the side-effect boundary; real execution requires a target-specific `--allow-*` flag. |
@@ -320,7 +306,10 @@ Current stable exit codes:
 
 ## Mutation and Destructive Action Policy
 
-- Reads and searches are the safest default workflows.
+- Reads and searches are the default. A write or external action without
+  `--allow-write` or a supported `--dry-run` preview fails with
+  `unsafe_mutation_refused` (exit 9). Neither a previous preview nor an
+  environment setting authorizes execution.
 - Mutations must have explicit verbs such as `create`, `update`, `append`,
   `complete`, or `uncomplete`.
 - Every mutation or external action must declare one of the safety policies
@@ -331,13 +320,8 @@ Current stable exit codes:
 - Destructive operations such as delete, move, archive, bulk import, and broad
   export/update flows require a concrete allow flag when the selection is
   dynamic, broad, destructive, or otherwise target-declared risky.
-- Direct Mail send is not a casual default operation.
-- External actions such as message send, call initiation, print submission, and
-  print cancellation require external-dispatch safety when they cross into
-  another app, service, or process.
-- Fixed system-domain mechanisms use precise risk flags. For example,
-  `intelligence` uses target-specific `--allow-*` flags and returns a typed
-  operation result.
+- Notification delivery, call initiation, print submission, and print
+  cancellation also require `--allow-external-dispatch`.
 
 ## Safety Gate Classes
 

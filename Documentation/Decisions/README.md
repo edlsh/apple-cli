@@ -1,6 +1,9 @@
 # Decisions
 
-This directory indexes accepted decision records for `apple-cli`.
+These records document upstream decisions at the time they were made.
+For the fork's supported targets and authorization rules, see the
+[CLI contract](../Architecture/CliContract.md) and the
+[MCP adapter](../Architecture/McpAdapterBoundary.md).
 
 ## Belongs Here
 
@@ -28,7 +31,6 @@ This directory indexes accepted decision records for `apple-cli`.
 - [Safari As SDEF Parity Sample Target](0011-SafariAsSDEFParitySampleTarget.md)
 - [PhotosCLI Backend Parity](0012-PhotosCLIBackendParity.md)
 - [Options Safety Naming And Risk Flags](0013-OptionsSafetyNamingAndRiskFlags.md)
-- [TCC Target Surface And Safety Gates](0014-TccTargetSurfaceAndSafetyGates.md)
 - [DryRun And Risk Flag Safety Model](0015-DryRunAndRiskFlagSafetyModel.md)
 - [Target Capability Maturity](0016-TargetCapabilityMaturity.md)
 - [Subprocess Execution Boundaries](0017-SubprocessExecutionBoundaries.md)

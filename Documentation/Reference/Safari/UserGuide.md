@@ -11,10 +11,12 @@ apple safari pages read --window-index 1 --tab-index 1 --include text --max-byte
 apple safari tab group list --json
 ```
 
-Browser mutations and persistent actions use target-local gates:
+Browser state changes such as opening a tab require `--allow-write`.
+Preview supported operations such as adding a Reading List entry with
+`--dry-run` before authorizing execution.
 
 ```bash
-apple safari tab open --url https://example.com --json
+apple safari tab open --url https://example.com --allow-write --json
 apple safari reading-list add --url https://example.com --dry-run --json
 ```
 

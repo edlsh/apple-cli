@@ -13,9 +13,11 @@ and notices of third-party components.
 Keep repository documentation changes small, boundary-first, and placed by
 role.
 
-The canonical project is `computer-mcp/apple-cli`. Read `README.md` and
+This fork lives at `edlsh/apple-cli`. Read `README.md` and
 `AGENTS.md` before changing a target. Keep command behavior, diagnostics,
-identity resolution and risk gates with their owning target.
+identity resolution and risk gates with their owning target. Only exempt a
+command from `--allow-write` after checking every option for side effects.
+Review new MCP reads separately, including what private data they return.
 
 ## Where To Change
 

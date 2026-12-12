@@ -36,8 +36,8 @@ executable contract validation, and docs drift scans pass.
 ## Consequences
 
 - `SafariCLI` becomes the sample for complete SDEF mapping and safety gates.
-- The MCP adapter lists `safari` only because it is part of the canonical CLI
-  target catalog; MCP does not get Safari-specific tools.
+- Upstream projected Safari through generic tools. The fork exposes only
+  [read-only Safari snapshot tools](../Architecture/McpAdapterBoundary.md).
 - Strong-gate Safari commands require explicit allow flags, selector binding,
   timeouts, output caps where applicable, and payload/script hashes.
 - Hidden/private/internal Safari entries stay visible as strong-gate or
