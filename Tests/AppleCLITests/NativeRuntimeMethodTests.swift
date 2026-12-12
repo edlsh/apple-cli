@@ -80,6 +80,21 @@ import Utility
 }
 
 @Suite struct NotesContextBootstrapTests {
+  @Test func storeOpenFailuresCannotLookLikeEmptyResults() throws {
+    try NotesNativeContext.checkStoreOpen(nil)
+    for code in [NSFileReadUnknownError, NSFileReadNoPermissionError] {
+      let cause = NSError(domain: NSCocoaErrorDomain, code: code,
+        userInfo: [NSFilePathErrorKey: "/private/fixture"])
+      do {
+        try NotesNativeContext.checkStoreOpen(cause)
+        Issue.record("Notes accepted a failed store open.")
+      } catch let error as CLIError {
+        #expect(error.code == (code == NSFileReadNoPermissionError ? .permissionDenied : .backendUnavailable))
+        #expect(error.details == ["error_domain": NSCocoaErrorDomain, "error_code": "\(code)"])
+      }
+    }
+  }
+
   @Test func existingSharedContextDoesNotRequireFallbackMethods() throws {
     var steps: [NotesContextBootstrapStep] = []
     let result: Int? = try notesBootstrapContext(

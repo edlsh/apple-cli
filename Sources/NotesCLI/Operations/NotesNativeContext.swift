@@ -57,8 +57,24 @@ enum NotesNativeContext {
         message: "Notes private framework context could not be started.")
     }
     try managedContext.require(operation: operation, receiver: context)
+    // Notes can lazily open the store and still return a context when opening fails.
+    _ = context.managedObjectContext
+    try NotesRuntimeMethod(owner: "ICNoteContext", selector: "databaseOpenError", returnType: "@")
+      .require(operation: operation, receiver: context)
+    try checkStoreOpen(context.databaseOpenError as NSError?)
     if requiresSave { try preflightSave(context, operation: operation) }
     return context
+  }
+
+  static func checkStoreOpen(_ error: NSError?) throws {
+    guard let error else { return }
+    let denied = (error.domain == NSCocoaErrorDomain
+      && [NSFileReadNoPermissionError, NSFileWriteNoPermissionError].contains(error.code))
+      || (error.domain == NSPOSIXErrorDomain && [Int(EACCES), Int(EPERM)].contains(error.code))
+    throw CLIError(
+      code: denied ? .permissionDenied : .backendUnavailable,
+      message: "Notes could not open its store. Run `apple notes doctor --json` to check access.",
+      details: CLIError.diagnosticDetails(for: error))
   }
 
   static func preflightSave(_ context: ICNoteContext, operation: String) throws {
