@@ -406,7 +406,12 @@ struct SafariCommandTests {
       "document.title", "--allow-javascript", "--dry-run", "--json",
     ])
 
-    _ = try #require(try command.run(options: dryRunOptions))
+    let preview = try #require(try command.run(options: dryRunOptions))
+    let previewData = try jsonObject(preview.stdout ?? "")["data"] as? [String: Any]
+    let requirements = previewData?["requirements"] as? [String: Any]
+    #expect(requirements?["allowFlags"] as? [String] == [
+      "--allow-write", "--allow-external-dispatch", "--allow-javascript",
+    ])
     let executedOptions = try CLIOptionsFixture.parse([
       "pages", "evaluate-javascript", "--window-index", "1", "--tab-index", "1", "--script",
       "document.title", "--allow-javascript", "--allow-external-dispatch", "--json",

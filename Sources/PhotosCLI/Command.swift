@@ -41,12 +41,12 @@ public struct PhotosCommand: Sendable {
     case ["libraries", "open"]:
       try validateDryRunCommand(options, allowedOptions: ["library"])
       let path = try photosRequiredOption("library", options: options)
-      try requireExternalDispatch(options, operation: "photos.libraries.open")
       return try dryRunPayload(
         operation: "photos.libraries.open",
         scope: "photos-library-open",
         summary: ["library_sha256": photosSHA256Hex(path)],
-        options: options
+        options: options,
+        category: .externalDispatch
       ) {
         PhotosActionResult(
           operation: "photos.libraries.open",
@@ -770,7 +770,8 @@ public struct PhotosCommand: Sendable {
         operation: "photos.exports.export",
         scope: "photos-export",
         summary: summary.merging(postSummary) { current, _ in current },
-        options: options
+        options: options,
+        allowFlags: options.targetFlags.filter { $0.hasPrefix("allow-") }.sorted().map { "--\($0)" }
       ) {
         var result = try backend.exportItems(plan: plan)
         let albumAdds = try postExportAlbumAdds(for: result, plan: plan)
@@ -893,7 +894,8 @@ public struct PhotosCommand: Sendable {
           "gate": destructiveMetadata
             ? PhotosGate.strongGate.rawValue : PhotosGate.dryRun.rawValue,
         ]) { current, _ in current },
-        options: options
+        options: options,
+        allowFlags: destructiveMetadata ? ["--allow-destructive-metadata"] : []
       ) {
         try backend.writeExif(
           fields: writeFields,
@@ -916,7 +918,7 @@ public struct PhotosCommand: Sendable {
     case ["database", "query"]:
       let rawSQL = options.targetOption("raw-sql")
       if rawSQL != nil {
-        try validateStrongGate(
+        let requiredFlags = try validateStrongGate(
           options,
           allowFlag: "allow-raw-sql",
           allowedOptions: queryOptions.union(["raw-sql", "timeout-seconds", "output-cap"]),
@@ -933,7 +935,8 @@ public struct PhotosCommand: Sendable {
             "timeout_seconds": "\(try photosTimeoutSeconds(options))",
             "output_cap": "\(try photosOutputCap(options))",
           ]) { current, _ in current },
-          options: options
+          options: options,
+          allowFlags: requiredFlags
         ) {
           let rows = try backend.queryDatabase(query: query, rawSQL: sql)
           return PhotosDatabaseQueryResponse(query: query, rows: rows)
@@ -952,7 +955,7 @@ public struct PhotosCommand: Sendable {
         options: options
       )
     case ["database", "grep"]:
-      try validateStrongGate(
+      let requiredFlags = try validateStrongGate(
         options,
         allowFlag: "allow-database-grep",
         allowedOptions: ["library", "pattern", "timeout-seconds", "output-cap"],
@@ -974,7 +977,8 @@ public struct PhotosCommand: Sendable {
           "timeout_seconds": "\(try photosTimeoutSeconds(options))",
           "output_cap": "\(try photosOutputCap(options))",
         ],
-        options: options
+        options: options,
+        allowFlags: requiredFlags
       ) {
         let matches = try backend.grepDatabase(
           query: query,
@@ -990,7 +994,7 @@ public struct PhotosCommand: Sendable {
         )
       }
     case ["database", "debug-dump"]:
-      try validateStrongGate(
+      let requiredFlags = try validateStrongGate(
         options,
         allowFlag: "allow-database-debug-dump",
         allowedOptions: queryOptions.union(["dump", "timeout-seconds", "output-cap"]),
@@ -1011,7 +1015,8 @@ public struct PhotosCommand: Sendable {
           "timeout_seconds": "\(timeoutSeconds)",
           "output_cap": "\(outputCap)",
         ]) { current, _ in current },
-        options: options
+        options: options,
+        allowFlags: requiredFlags
       ) {
         let dumpSections = try backend.debugDumpDatabase(
           query: query,
@@ -1022,7 +1027,7 @@ public struct PhotosCommand: Sendable {
         return PhotosDatabaseDebugDumpResponse(query: query, sections: dumpSections)
       }
     case ["database", "orphans"]:
-      try validateStrongGate(
+      let requiredFlags = try validateStrongGate(
         options,
         allowFlag: "allow-database-orphans",
         allowedOptions: ["library", "timeout-seconds", "output-cap"],
@@ -1040,7 +1045,8 @@ public struct PhotosCommand: Sendable {
           "timeout_seconds": "\(timeoutSeconds)",
           "output_cap": "\(outputCap)",
         ],
-        options: options
+        options: options,
+        allowFlags: requiredFlags
       ) {
         try backend.findDatabaseOrphans(
           query: query,
@@ -1065,7 +1071,7 @@ public struct PhotosCommand: Sendable {
       let hasTemplateHook =
         options.targetOption("source") != nil || options.targetOption("source-file") != nil
       if hasTemplateHook {
-        try validateStrongGate(
+        let requiredFlags = try validateStrongGate(
           options,
           allowFlag: "allow-eval",
           allowedOptions: queryOptions.union([
@@ -1089,7 +1095,8 @@ public struct PhotosCommand: Sendable {
           operation: "photos.templates.render",
           scope: "photos-template-render-hook",
           summary: summary,
-          options: options
+          options: options,
+          allowFlags: requiredFlags
         ) {
           let items = try backend.searchMediaItems(query: query)
           let rendered = try items.map { item in
@@ -1125,7 +1132,7 @@ public struct PhotosCommand: Sendable {
       )
 
     case ["hooks", "template"], ["hooks", "query"], ["hooks", "post"]:
-      try validateStrongGate(
+      let requiredFlags = try validateStrongGate(
         options,
         allowFlag: "allow-eval",
         allowedOptions: queryOptions.union([
@@ -1147,7 +1154,8 @@ public struct PhotosCommand: Sendable {
           operation: "photos.hooks.\(kind)",
           scope: "photos-hook-\(kind)",
           summary: summary,
-          options: options
+          options: options,
+          allowFlags: requiredFlags
         ) {
           let items = try backend.searchMediaItems(query: query)
           var accepted: [PhotosMediaItemRecord] = []
@@ -1174,7 +1182,8 @@ public struct PhotosCommand: Sendable {
         operation: "photos.hooks.\(kind)",
         scope: "photos-hook-\(kind)",
         summary: summary,
-        options: options
+        options: options,
+        allowFlags: requiredFlags
       ) {
         try backend.runHook(
           kind: kind,
@@ -1185,7 +1194,7 @@ public struct PhotosCommand: Sendable {
         )
       }
     case ["post-commands", "run"]:
-      try validateStrongGate(
+      let requiredFlags = try validateStrongGate(
         options,
         allowFlag: "allow-post-command",
         allowedOptions: queryOptions.union(["category", "command", "timeout-seconds", "output-cap"]
@@ -1206,7 +1215,8 @@ public struct PhotosCommand: Sendable {
           "timeout_seconds": "\(try photosTimeoutSeconds(options))",
           "output_cap": "\(try photosOutputCap(options))",
         ]) { current, _ in current },
-        options: options
+        options: options,
+        allowFlags: requiredFlags
       ) {
         try backend.runPostCommand(
           command: command,
@@ -1230,12 +1240,12 @@ public struct PhotosCommand: Sendable {
       try validateDryRunCommand(options, allowedOptions: queryOptions)
       let action = options.positionals[1]
       let query = try photosQuery(from: options)
-      try requireExternalDispatch(options, operation: "photos.slideshow.\(action)")
       return try dryRunPayload(
         operation: "photos.slideshow.\(action)",
         scope: "photos-slideshow-\(action)",
         summary: photosQuerySummary(query),
-        options: options
+        options: options,
+        category: .externalDispatch
       ) {
         PhotosActionResult(
           operation: "photos.slideshow.\(action)",
@@ -1251,12 +1261,12 @@ public struct PhotosCommand: Sendable {
       } else {
         selector = try photosSingleUUID(options)
       }
-      try requireExternalDispatch(options, operation: "photos.show.spotlight")
       return try dryRunPayload(
         operation: "photos.show.spotlight",
         scope: "photos-show-spotlight",
         summary: ["selector_sha256": photosSHA256Hex(selector)],
-        options: options
+        options: options,
+        category: .externalDispatch
       ) {
         PhotosActionResult(
           operation: "photos.show.spotlight",
@@ -1324,12 +1334,13 @@ public struct PhotosCommand: Sendable {
     allowFlag: String,
     allowedOptions: Set<String>,
     allowedFlags: Set<String>
-  ) throws {
+  ) throws -> [String] {
     try validatePhotosTargetOptions(
       options, allowedOptions: allowedOptions, allowedFlags: allowedFlags)
     try photosRequireFlag(allowFlag, options: options)
     try validatePhotosDryRunIntent(
       options, description: options.positionals.joined(separator: " "))
+    return ["--\(allowFlag)"]
   }
 
   private func requireExternalDispatch(_ options: CLIOptions, operation: String) throws {
@@ -1347,10 +1358,12 @@ public struct PhotosCommand: Sendable {
     scope: String,
     summary: [String: String],
     options: CLIOptions,
+    allowFlags: [String] = [],
     submit: () throws -> Bool
   ) throws -> CLICommandResult {
-    try dryRunPayload(operation: operation, scope: scope, summary: summary, options: options)
-    {
+    try dryRunPayload(
+      operation: operation, scope: scope, summary: summary, options: options, allowFlags: allowFlags
+    ) {
       PhotosActionResult(operation: operation, submitted: try submit(), summaryFields: summary)
     }
   }
@@ -1457,8 +1470,13 @@ public struct PhotosCommand: Sendable {
     scope: String,
     summary: [String: String],
     options: CLIOptions,
+    category: CLISafetyCategory = .persistentAction,
+    allowFlags: [String] = [],
     submit: () throws -> Payload
   ) throws -> CLICommandResult {
+    if category == .externalDispatch {
+      try requireExternalDispatch(options, operation: operation)
+    }
     if options.dryRun {
       try validatePhotosDryRunOptions(options)
       return try result(
@@ -1467,8 +1485,8 @@ public struct PhotosCommand: Sendable {
           operation: operation,
           summary: summary,
           scope: scope,
-          category: .persistentAction,
-          notes: ["Target-specific `--allow-*` flags still apply before execution."]
+          category: category,
+          allowFlags: category == .externalDispatch ? ["--allow-external-dispatch"] : allowFlags
         ),
         human: "dry-run: \(operation)",
         options: options
@@ -1491,7 +1509,7 @@ public struct PhotosCommand: Sendable {
   }
 
   private func metadataPushExif(_ options: CLIOptions) throws -> CLICommandResult {
-    try validateStrongGate(
+    let requiredFlags = try validateStrongGate(
       options,
       allowFlag: "allow-destructive-metadata",
       allowedOptions: queryOptions.union([
@@ -1527,7 +1545,8 @@ public struct PhotosCommand: Sendable {
       operation: "photos.metadata.push-exif",
       scope: "photos-push-exif-strong-gate",
       summary: summary,
-      options: options
+      options: options,
+      allowFlags: requiredFlags
     ) {
       try photosSubmitPushExif(
         plannedRecords,
@@ -1585,7 +1604,7 @@ public struct PhotosCommand: Sendable {
   }
 
   private func metadataTimewarp(_ options: CLIOptions) throws -> CLICommandResult {
-    try validateStrongGate(
+    let requiredFlags = try validateStrongGate(
       options,
       allowFlag: "allow-destructive-metadata",
       allowedOptions: queryOptions.union([
@@ -1625,7 +1644,8 @@ public struct PhotosCommand: Sendable {
       operation: "photos.metadata.timewarp",
       scope: "photos-metadata-timewarp",
       summary: summary,
-      options: options
+      options: options,
+      allowFlags: requiredFlags
     ) {
       let items = try backend.searchMediaItems(query: query)
       let itemFields = try items.map { item in
@@ -1651,7 +1671,7 @@ public struct PhotosCommand: Sendable {
   }
 
   private func metadataAddLocations(_ options: CLIOptions) throws -> CLICommandResult {
-    try validateStrongGate(
+    let requiredFlags = try validateStrongGate(
       options,
       allowFlag: "allow-destructive-metadata",
       allowedOptions: queryOptions.union([
@@ -1694,7 +1714,8 @@ public struct PhotosCommand: Sendable {
       operation: "photos.metadata.add-locations",
       scope: "photos-metadata-add-locations",
       summary: summary,
-      options: options
+      options: options,
+      allowFlags: requiredFlags
     ) {
       let items = try backend.searchMediaItems(query: query)
       let itemFields = items.map { item in
@@ -1721,14 +1742,16 @@ public struct PhotosCommand: Sendable {
       "source-file", "field", "timeout-seconds", "output-cap",
     ])
     let allowedFlags = queryFlags.union(["allow-destructive-metadata", "report-only"])
+    let requiredFlags: [String]
     if reportOnly {
+      requiredFlags = []
       try validateRead(
         options,
         allowedOptions: allowedOptions.subtracting(["timeout-seconds", "output-cap"]),
         allowedFlags: queryFlags.union(["report-only"])
       )
     } else {
-      try validateStrongGate(
+      requiredFlags = try validateStrongGate(
         options,
         allowFlag: "allow-destructive-metadata",
         allowedOptions: allowedOptions,
@@ -1772,7 +1795,8 @@ public struct PhotosCommand: Sendable {
       operation: "photos.metadata.sync",
       scope: "photos-metadata-sync",
       summary: summary,
-      options: options
+      options: options,
+      allowFlags: requiredFlags
     ) {
       let items = try backend.searchMediaItems(query: query)
       let itemFields = photosSyncMutationFields(

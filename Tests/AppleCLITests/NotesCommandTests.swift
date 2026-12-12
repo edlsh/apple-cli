@@ -14527,8 +14527,10 @@ struct NotesCommandTests {
     let dryRunObject = try jsonObject(dryRun.stdout ?? "")
     let dryRunData = dryRunObject["data"] as? [String: Any]
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
+    let requirements = dryRunData?["requirements"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.tags.rename")
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write"])
     #expect(summary?["from_tag_standardized_content"] as? String == "urgent")
     #expect(summary?["to_tag_standardized_content"] as? String == "important")
     #expect(summary?["affected_note_count"] as? String == "1")
@@ -14591,8 +14593,10 @@ struct NotesCommandTests {
     let dryRunObject = try jsonObject(dryRun.stdout ?? "")
     let dryRunData = dryRunObject["data"] as? [String: Any]
     let summary = dryRunData?["normalizedArguments"] as? [String: Any]
+    let requirements = dryRunData?["requirements"] as? [String: Any]
 
     #expect(dryRunData?["operation"] as? String == "notes.tags.rename")
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-merge"])
     #expect(summary?["from_tag_standardized_content"] as? String == "urgent")
     #expect(summary?["to_tag_standardized_content"] as? String == "important")
     #expect(summary?["allow_merge"] as? String == "true")

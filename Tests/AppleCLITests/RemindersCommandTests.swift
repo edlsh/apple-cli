@@ -516,6 +516,19 @@ struct RemindersCommandTests {
     #expect(!names.contains("reminders_store_readonly_inspector"))
   }
 
+  @Test(arguments: ["complete-matching", "uncomplete-matching", "cleanup-completed"])
+  func reminderSelectionPreviewReportsRequiredFlags(action: String) throws {
+    let result = try RemindersCommand().mutation(
+      operation: "reminders.\(action)", scopeDigest: "fixture", summary: [:],
+      options: CLIOptions(json: true, dryRun: true)
+    ) { false }
+    let data = try remindersJSONObject(result.stdout ?? "")["data"] as? [String: Any]
+    let requirements = data?["requirements"] as? [String: Any]
+    let risks = data?["risks"] as? [[String: Any]]
+    #expect(requirements?["allowFlags"] as? [String] == ["--allow-write", "--allow-destructive-selection"])
+    #expect(risks?.first?["category"] as? String == "destructiveSelection")
+  }
+
   @Test func remindersCreateValidationDoesNotRequireStoreLookup() throws {
     let command = RemindersCommand()
     do {
