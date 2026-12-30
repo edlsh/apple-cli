@@ -94,6 +94,7 @@ struct EventKitCommandTests {
     #expect(Array(unfolded.utf8) == Array(line.utf8))
   }
 
+  @available(macOS 14, *)
   @Test func calendarWriteOnlyAccessCannotReadMutationIdentity() {
     #expect(throws: CLIError.self) {
       try eventStoreWithCalendarWriteAccess(authorizationStatus: .writeOnly)

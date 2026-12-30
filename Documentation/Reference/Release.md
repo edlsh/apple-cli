@@ -64,8 +64,8 @@ records selected versions and full revisions. The direct declarations are:
 | `apple/swift-argument-parser` | `from: "1.8.2"` | `1.8.2` | Typed command parsing |
 | `hummingbird-project/hummingbird` | `.upToNextMinor(from: "2.23.0")` | `2.23.0` | HTTP host shell |
 | `computer-mcp/swift-sdk` | `exact: "0.13.2-computer-mcp.1"` | [`0.13.2-computer-mcp.1`](https://github.com/computer-mcp/swift-sdk/blob/0.13.2-computer-mcp.1/FORK.md) | MCP protocol and transports; decode errors retain request ids and HTTP errors complete their POST |
-| `apple/swift-http-types` | `from: "1.8.0"` | `1.8.0` | HTTP request and response types |
-| `swiftlang/swift-subprocess` | `.upToNextMinor(from: "1.0.2")` | `1.0.2` | Process execution |
+| `apple/swift-http-types` | `from: "1.8.0"` | `1.9.0` | HTTP request and response types |
+| `swiftlang/swift-subprocess` | `.upToNextMinor(from: "1.0.2")` | `1.0.3` | Process execution |
 
 The MCP SDK comes from the [Computer MCP fork](https://github.com/computer-mcp/swift-sdk).
 Transitive requirements, including swift-nio and swift-crypto, belong to the
